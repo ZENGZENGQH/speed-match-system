@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>Speed - 比赛管理系统</title>
+		<style>
+			/* ===== CSS Variables ===== */
+			:root {
+				--bg: #0f1117;
+				--bg-second: #1a1d29;
+				--card: #1e2130;
+				--card-hover: #252938;
+				--border: #2d3142;
+				--accent: #6c5ce7;
+				--accent-dark: #5849c4;
+				--danger: #e74c3c;
+				--success: #00b894;
+				--warning: #fdcb6e;
+				--info: #0984e3;
+				--text: #e2e8f0;
+				--text-dim: #94a3b8;
+				--text-faint: #64748b;
+			}
+			[data-theme="light"] {
+				--bg: #f5f6fa;
+				--bg-second: #ffffff;
+				--card: #ffffff;
+				--card-hover: #f0f1f5;
+				--border: #e2e5ec;
+				--accent: #6c5ce7;
+				--accent-dark: #5849c4;
+				--danger: #e74c3c;
+				--success: #00b894;
+				--warning: #f39c12;
+				--info: #0984e3;
+				--text: #2d3436;
+				--text-dim: #636e72;
+				--text-faint: #b2bec3;
+			}
+			* {
+				margin: 0;
+				padding: 0;
+				box-sizing: border-box;
+			}
+			body {
+				font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				overflow: hidden;
+				height: 100vh;
+				margin: 0;
+				padding: 0;
+			}
+			#app-container {
+				width: 1920px;
+				height: 100vh;
+				transform-origin: 0 0;
+			}
+
+			/* ===== Header ===== */
+			.header {
+				background: var(--bg-second);
+				height: 56px;
+				display: flex;
+				align-items: center;
+				padding: 0 20px;
+				border-bottom: 1px solid var(--border);
+			}
+			.header .accent-bar {
+				width: 4px;
+				height: 56px;
+				background: var(--accent);
+				margin-right: 15px;
+			}
+			.header .logo {
+				font-size: 22px;
+				font-weight: bold;
+				color: var(--accent);
+			}
+			.header .subtitle {
+				font-size: 16px;
+				color: var(--text-dim);
+				margin-left: 8px;
+				margin-top: 4px;
+			}
+			.header .right {
+				margin-left: auto;
+				display: flex;
+				align-items: center;
+				gap: 12px;
+			}
+			.header .status {
+				font-size: 15px;
+				color: var(--text-faint);
+			}
+			.header .theme-btn {
+				font-size: 22px;
+				cursor: pointer;
+				padding: 4px 8px;
+				border-radius: 6px;
+				transition: background 0.2s;
+			}
+			.header .theme-btn:hover {
+				background: var(--card-hover);
+			}
+			.header .theme-btn.active {
+				color: var(--accent);
+			}
+			.header .theme-btn.inactive {
+				color: var(--text-faint);
+			}
+
+			/* ===== Tabs ===== */
+			.tabs {
+				display: flex;
+				background: var(--bg);
+				padding: 5px 15px 0;
+				gap: 2px;
+				border-bottom: 1px solid var(--border);
+			}
+			.tab {
+				padding: 10px 20px;
+				font-size: 16px;
+				font-weight: bold;
+				color: var(--text-dim);
+				cursor: pointer;
+				border: none;
+				background: transparent;
+				border-radius: 8px 8px 0 0;
+				transition: all 0.2s;
+				border-bottom: 3px solid transparent;
+			}
+			.tab:hover {
+				color: var(--text);
+				background: var(--card-hover);
+			}
+			.tab.active {
+				color: var(--accent);
+				border-bottom-color: var(--accent);
+			}
+
+			/* ===== Tab Content ===== */
+			.tab-content {
+				display: none;
+				height: calc(100vh - 56px - 42px - 72px);
+				overflow-y: auto;
+				padding: 15px;
+				padding-bottom: 20px;
+			}
+			.tab-content.active {
+				display: block;
+			}
+
+			/* ===== Cards ===== */
+			.card {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 12px;
+			}
+			.section-header {
+				display: flex;
+				align-items: center;
+				gap: 10px;
+				margin-bottom: 12px;
+			}
+			.section-header .bar {
+				width: 3px;
+				height: 20px;
+				background: var(--accent);
+				border-radius: 2px;
+			}
+			.section-header .title {
+				font-size: 16px;
+				font-weight: bold;
+				color: var(--text);
+			}
+			.section-header .subtitle {
+				font-size: 15px;
+				color: var(--text-dim);
+			}
+
+			/* ===== Buttons ===== */
+			.btn {
+				border: none;
+				border-radius: 8px;
+				padding: 8px 16px;
+				font-size: 16px;
+				font-weight: bold;
+				cursor: pointer;
+				transition: all 0.2s;
+				font-family: inherit;
+				color: #fff;
+			}
+			.btn:hover {
+				opacity: 0.85;
+				transform: translateY(-1px);
+			}
+			.btn:active {
+				transform: translateY(0);
+			}
+			.btn-success {
+				background: var(--success);
+			}
+			.btn-danger {
+				background: var(--danger);
+			}
+			.btn-warning {
+				background: var(--warning);
+				color: #000;
+			}
+			.btn-info {
+				background: var(--info);
+			}
+			.btn-accent {
+				background: var(--accent);
+			}
+			.btn-sm {
+				padding: 6px 10px;
+				font-size: 15px;
+			}
+			.btn-xs {
+				padding: 4px 8px;
+				font-size: 16px;
+				border-radius: 6px;
+			}
+			.btn-block {
+				width: 100%;
+			}
+
+			/* ===== Inputs ===== */
+			.input,
+			.select {
+				background: var(--bg-second);
+				color: var(--text);
+				border: 1px solid var(--border);
+				border-radius: 6px;
+				padding: 8px 10px;
+				font-size: 16px;
+				font-family: inherit;
+				outline: none;
+				transition: border-color 0.2s;
+			}
+			.input:focus,
+			.select:focus {
+				border-color: var(--accent);
+			}
+			.label {
+				font-size: 15px;
+				color: var(--text-dim);
+				margin-bottom: 4px;
+				display: block;
+			}
+
+			/* ===== Radio Group ===== */
+			.radio-group {
+				display: grid;
+				grid-template-columns: repeat(3, 1fr);
+				gap: 8px;
+			}
+			.radio-item {
+				display: flex;
+				align-items: center;
+				background: var(--bg-second);
+				border: 2px solid var(--border);
+				border-radius: 6px;
+				padding: 8px 12px;
+				cursor: pointer;
+				transition: all 0.2s;
+			}
+			.radio-item:hover {
+				border-color: var(--accent);
+				background: var(--card-hover);
+			}
+			.radio-item input[type="radio"] {
+				margin: 0;
+				margin-right: 8px;
+				cursor: pointer;
+				accent-color: var(--accent);
+			}
+			.radio-item label {
+				margin: 0;
+				cursor: pointer;
+				font-size: 16px;
+				font-weight: bold;
+				color: var(--text);
+				user-select: none;
+			}
+			.radio-item input[type="radio"]:checked + label {
+				color: var(--accent);
+			}
+			.radio-item:has(input[type="radio"]:checked) {
+				border-color: var(--accent);
+				background: var(--card-hover);
+			}
+
+			/* ===== Table ===== */
+			.table-wrapper {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				overflow: hidden;
+			}
+			table {
+				width: 100%;
+				border-collapse: collapse;
+				font-size: 16px;
+			}
+			thead {
+				background: var(--bg-second);
+			}
+			thead th {
+				padding: 8px 10px;
+				text-align: left;
+				color: var(--text-dim);
+				font-weight: bold;
+				font-size: 16px;
+				border-bottom: 1px solid var(--border);
+				cursor: pointer;
+				user-select: none;
+			}
+			tbody tr {
+				border-bottom: 1px solid var(--border);
+				cursor: pointer;
+				transition: background 0.1s;
+			}
+			tbody tr:hover {
+				background: var(--card-hover);
+			}
+			tbody tr.selected {
+				background: var(--accent);
+				color: #fff;
+			}
+			tbody td {
+				padding: 8px 10px;
+				color: var(--text);
+			}
+			tbody tr.selected td {
+				color: #fff;
+			}
+
+			/* ===== Layout ===== */
+			.flex {
+				display: flex;
+			}
+			.flex-1 {
+				flex: 1;
+			}
+			.gap-8 {
+				gap: 8px;
+			}
+			.gap-12 {
+				gap: 12px;
+			}
+			.gap-15 {
+				gap: 15px;
+			}
+			.mt-8 {
+				margin-top: 8px;
+			}
+			.mt-10 {
+				margin-top: 10px;
+			}
+			.mt-12 {
+				margin-top: 12px;
+			}
+			.mb-8 {
+				margin-bottom: 8px;
+			}
+			.mb-10 {
+				margin-bottom: 10px;
+			}
+			.mb-12 {
+				margin-bottom: 12px;
+			}
+
+			/* ===== Group Buttons ===== */
+			.group-bar {
+				display: flex;
+				align-items: center;
+				gap: 6px;
+				margin-bottom: 10px;
+			}
+			.group-btn {
+				padding: 4px 12px;
+				font-size: 16px;
+				font-weight: bold;
+				border-radius: 6px;
+				cursor: pointer;
+				background: var(--bg-second);
+				color: var(--text-dim);
+				border: 1px solid var(--border);
+				transition: all 0.2s;
+			}
+			.group-btn:hover {
+				background: var(--card-hover);
+			}
+			.group-btn.active {
+				background: var(--accent);
+				color: #fff;
+				border-color: var(--accent);
+			}
+
+			/* ===== HP Card ===== */
+			.hp-card {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				margin-bottom: 8px;
+				overflow: hidden;
+			}
+			.hp-card .color-bar {
+				width: 4px;
+				min-height: 100%;
+				float: left;
+			}
+			.hp-card-body {
+				padding: 10px 12px;
+				margin-left: 4px;
+			}
+			.hp-card-top {
+				display: flex;
+				align-items: center;
+				margin-bottom: 6px;
+			}
+			.group-tag {
+				font-size: 15px;
+				font-weight: bold;
+				padding: 2px 8px;
+				border-radius: 4px;
+				color: #000;
+			}
+			.hp-card-name {
+				font-size: 15px;
+				font-weight: bold;
+				margin-left: 8px;
+			}
+			.hp-status {
+				margin-left: auto;
+				font-size: 15px;
+				font-weight: bold;
+			}
+			.hp-status.alive {
+				color: var(--success);
+			}
+			.hp-status.dead {
+				color: var(--danger);
+			}
+			.hp-row {
+				display: flex;
+				align-items: center;
+				margin-bottom: 4px;
+			}
+			.hp-value {
+				font-size: 15px;
+				font-weight: bold;
+			}
+			.hp-pct {
+				margin-left: auto;
+				font-size: 15px;
+				color: var(--text-dim);
+			}
+			.hp-bar-bg {
+				height: 12px;
+				background: var(--bg-second);
+				border-radius: 6px;
+				overflow: hidden;
+				margin-bottom: 8px;
+			}
+			.hp-bar-fill {
+				height: 100%;
+				border-radius: 6px;
+				transition: width 0.3s;
+			}
+			.hp-btn-row {
+				display: flex;
+				gap: 4px;
+				align-items: center;
+			}
+
+			/* ===== Log ===== */
+			.log-area {
+				background: var(--bg-second);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 10px;
+				font-family: "Consolas", "Cascadia Code", monospace;
+				font-size: 15px;
+				color: var(--text);
+				overflow-y: auto;
+				white-space: pre-wrap;
+				word-break: break-all;
+				height: 100%;
+			}
+
+			/* ===== Finals ===== */
+			.finals-card {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				overflow: hidden;
+				margin-bottom: 8px;
+			}
+			.finals-card .top-bar {
+				height: 5px;
+			}
+			.finals-card-body {
+				padding: 12px 15px;
+			}
+			.finals-player-top {
+				display: flex;
+				align-items: center;
+				margin-bottom: 8px;
+			}
+			.finals-player-label {
+				font-size: 15px;
+				font-weight: bold;
+			}
+			.finals-group-label {
+				font-size: 15px;
+				font-weight: bold;
+				margin-left: 8px;
+			}
+			.finals-score-row {
+				display: flex;
+				align-items: center;
+				margin: 8px 0;
+			}
+			.finals-score {
+				font-size: 30px;
+				font-weight: bold;
+				color: #ffd93d;
+				margin-left: 15px;
+			}
+			.finals-btn-row {
+				display: flex;
+				gap: 4px;
+				margin-top: 6px;
+			}
+			.vs-text {
+				text-align: center;
+				font-size: 22px;
+				font-weight: bold;
+				color: var(--accent);
+				margin: 10px 0;
+			}
+
+			/* ===== Map Display ===== */
+			.map-display {
+				display: flex;
+				align-items: center;
+				gap: 15px;
+			}
+			.map-label {
+				font-size: 22px;
+				font-weight: bold;
+				color: var(--text-faint);
+			}
+			.map-label.picked {
+				color: var(--accent);
+			}
+			.map-label.rolling {
+				color: var(--warning);
+			}
+
+			/* ===== Stats ===== */
+			.stats-box {
+				font-size: 15px;
+				color: var(--text-dim);
+				line-height: 1.8;
+				white-space: pre-line;
+			}
+
+			/* ===== Scrollbar ===== */
+			::-webkit-scrollbar {
+				width: 6px;
+				height: 6px;
+			}
+			::-webkit-scrollbar-track {
+				background: var(--bg);
+			}
+			::-webkit-scrollbar-thumb {
+				background: var(--border);
+				border-radius: 3px;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background: var(--text-faint);
+			}
+
+			/* ===== Pool Count ===== */
+			.pool-count {
+				font-size: 16px;
+				font-weight: bold;
+				color: var(--accent);
+				margin-left: 12px;
+			}
+
+			/* ===== Empty State ===== */
+			.empty-state {
+				text-align: center;
+				padding: 60px 20px;
+				color: var(--text-faint);
+				font-size: 16px;
+			}
+
+			/* ===== Toast ===== */
+			.toast-overlay {
+				position: fixed;
+				top: 0;
+				left: 0;
+				right: 0;
+				bottom: 0;
+				display: none;
+				align-items: center;
+				justify-content: center;
+				z-index: 9999;
+				background: rgba(0, 0, 0, 0.4);
+			}
+			.toast-overlay.show {
+				display: flex;
+			}
+			.toast-box {
+				background: var(--card);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				padding: 24px 32px;
+				max-width: 400px;
+				text-align: center;
+				box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+			}
+			.toast-msg {
+				font-size: 16px;
+				color: var(--text);
+				margin-bottom: 16px;
+				white-space: pre-line;
+			}
+			.toast-buttons {
+				display: flex;
+				gap: 8px;
+				justify-content: center;
+			}
+
+			/* ===== Map History ===== */
+			.map-history {
+				max-height: 200px;
+				overflow-y: auto;
+			}
+
+			/* ===== Right Panel ===== */
+			.right-panel {
+				width: 320px;
+				flex-shrink: 0;
+			}
+			.op-panel {
+				width: 300px;
+				flex-shrink: 0;
+			}
+			.mid-panel {
+				width: 120px;
+				flex-shrink: 0;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				padding-top: 60px;
+				gap: 6px;
+			}
+
+			/* ===== Footer ===== */
+			.footer {
+				position: absolute;
+				bottom: 0;
+				left: 0;
+				right: 0;
+				background: transparent;
+				border-top: none;
+				padding: 25px 20px;
+				text-align: center;
+				font-size: 22px;
+				font-weight: bold;
+				color: var(--accent);
+				z-index: 1000;
+				text-shadow: 0 2px 10px rgba(108, 92, 231, 0.5);
+			}
+		</style>
+	</head>
+	<body data-theme="dark">
+		<!-- ===== Header ===== -->
+		<div class="header">
+			<div class="accent-bar"></div>
+			<div class="logo">Speed</div>
+			<div class="subtitle">比赛管理系统</div>
+			<div class="right">
+				<button
+					class="btn btn-sm btn-info"
+					onclick="showStatsDialog()"
+					style="margin-right: 10px; padding: 6px 12px;">
+					📊 数据统计
+				</button>
+				<button
+					class="btn btn-sm btn-warning"
+					onclick="clearAllDataExceptMaps()"
+					style="margin-right: 15px; padding: 6px 12px;">
+					⚠️ 清除数据
+				</button>
+				<span class="status" id="globalStatus"></span>
+				<span
+					class="theme-btn inactive"
+					id="themeLight"
+					onclick="switchTheme('light')"
+					>☀</span
+				>
+				<span
+					class="theme-btn active"
+					id="themeDark"
+					onclick="switchTheme('dark')"
+					>☾</span
+				>
+			</div>
+		</div>
+
+		<!-- ===== Tabs ===== -->
+		<div class="tabs">
+			<div class="tab active" data-tab="manage" onclick="selectTab('manage')">
+				人员分组
+			</div>
+			<div class="tab" data-tab="pool" onclick="selectTab('pool')">
+				待比赛池
+			</div>
+			<div class="tab" data-tab="match" onclick="selectTab('match')">
+				比赛竞技场
+			</div>
+			<div class="tab" data-tab="maps" onclick="selectTab('maps')">
+				地图选区
+			</div>
+			<div class="tab" data-tab="finals" onclick="selectTab('finals')">
+				决赛
+			</div>
+			<div class="tab" data-tab="records" onclick="selectTab('records')">
+				比赛记录
+			</div>
+		</div>
+
+		<!-- ===== Tab: 人员分组 ===== -->
+		<div class="tab-content active" id="tab-manage">
+			<div class="flex gap-15" style="height: 100%">
+				<div class="flex-1">
+					<div class="section-header">
+						<div class="bar"></div>
+						<div>
+							<div class="title">人员分组管理</div>
+							<div class="subtitle">S / A / B / C / D / E 六个分组</div>
+						</div>
+					</div>
+					<!-- 搜索框 -->
+					<div style="margin-bottom: 10px;">
+						<input
+							class="input"
+							id="searchPerson"
+							placeholder="🔍 搜索人员姓名..."
+							style="width: 100%;"
+							oninput="filterPersons()" />
+					</div>
+					<div class="group-bar">
+						<span style="font-size: 16px; color: var(--text-dim)"
+							>选择分组</span
+						>
+						<span
+							class="group-btn active"
+							data-group="S"
+							onclick="selectGroup('S')"
+							>S</span
+						>
+						<span class="group-btn" data-group="A" onclick="selectGroup('A')"
+							>A</span
+						>
+						<span class="group-btn" data-group="B" onclick="selectGroup('B')"
+							>B</span
+						>
+						<span class="group-btn" data-group="C" onclick="selectGroup('C')"
+							>C</span
+						>
+						<span class="group-btn" data-group="D" onclick="selectGroup('D')"
+							>D</span
+						>
+						<span class="group-btn" data-group="E" onclick="selectGroup('E')"
+							>E</span
+						>
+					</div>
+					<div
+						class="table-wrapper"
+						style="height: calc(100% - 90px); overflow-y: auto">
+						<table id="personTable">
+							<thead>
+								<tr>
+									<th>姓名</th>
+									<th style="width: 80px; text-align: center">分组</th>
+								</tr>
+							</thead>
+							<tbody id="personBody"></tbody>
+						</table>
+					</div>
+				</div>
+				<div class="right-panel">
+					<div class="section-header">
+						<div class="bar"></div>
+						<div class="title">操作面板</div>
+					</div>
+					<!-- 添加人员 -->
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							添加人员
+						</div>
+						<div class="label">姓名</div>
+						<input
+							class="input"
+							id="addName"
+							placeholder="输入姓名"
+							style="width: 100%; margin-bottom: 8px"
+							onkeydown="if (event.key === 'Enter') addPerson();" />
+						<div class="label">分组</div>
+						<div class="radio-group" style="margin-bottom: 10px">
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupS" value="S" checked />
+								<label for="addGroupS">S</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupA" value="A" />
+								<label for="addGroupA">A</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupB" value="B" />
+								<label for="addGroupB">B</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupC" value="C" />
+								<label for="addGroupC">C</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupD" value="D" />
+								<label for="addGroupD">D</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="addGroup" id="addGroupE" value="E" />
+								<label for="addGroupE">E</label>
+							</div>
+						</div>
+						<button class="btn btn-success btn-block" onclick="addPerson()">
+							添加人员
+						</button>
+					</div>
+					<!-- 修改人员 -->
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--info);
+								margin-bottom: 8px;
+							">
+							修改人员
+						</div>
+						<div class="label">新姓名</div>
+						<input
+							class="input"
+							id="modName"
+							placeholder="输入新姓名"
+							style="width: 100%; margin-bottom: 8px" />
+						<div class="label">新分组</div>
+						<div class="radio-group" style="margin-bottom: 10px">
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupS" value="S" checked />
+								<label for="modGroupS">S</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupA" value="A" />
+								<label for="modGroupA">A</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupB" value="B" />
+								<label for="modGroupB">B</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupC" value="C" />
+								<label for="modGroupC">C</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupD" value="D" />
+								<label for="modGroupD">D</label>
+							</div>
+							<div class="radio-item">
+								<input type="radio" name="modGroup" id="modGroupE" value="E" />
+								<label for="modGroupE">E</label>
+							</div>
+						</div>
+						<button class="btn btn-info btn-block" onclick="modifyPerson()">
+							修改选中人员
+						</button>
+					</div>
+					<!-- 删除人员 -->
+					<div class="card mb-10">
+						<button
+							class="btn btn-danger btn-block mb-8"
+							onclick="deletePerson()">
+							删除选中人员
+						</button>
+						<button
+							class="btn btn-danger btn-sm btn-block"
+							onclick="clearCurrentGroup()">
+							清空当前分组
+						</button>
+					</div>
+					<!-- 批量导入 -->
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--warning);
+								margin-bottom: 8px;
+							">
+							批量导入
+						</div>
+						<div
+							style="
+								font-size: 15px;
+								color: var(--text-dim);
+								margin-bottom: 8px;
+								line-height: 1.6;
+							">
+							从TXT文件导入人员<br />(每行一个姓名，自动归入当前选中分组)
+						</div>
+						<input
+							type="file"
+							id="importTxt"
+							accept=".txt"
+							style="display: none"
+							onchange="handleTxtImport(event)" />
+						<button
+							class="btn btn-warning btn-block"
+							onclick="document.getElementById('importTxt').click()">
+							导入TXT
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== Tab: 待比赛池 ===== -->
+		<div class="tab-content" id="tab-pool">
+			<div class="flex gap-12" style="height: 100%">
+				<div class="flex-1">
+					<div class="section-header">
+						<div class="bar"></div>
+						<div>
+							<div class="title">所有人员</div>
+							<div class="subtitle">选择人员加入比赛池</div>
+						</div>
+					</div>
+					<div
+						class="table-wrapper"
+						style="height: calc(100% - 52px); overflow-y: auto">
+						<table id="allPersonsTable">
+							<thead>
+								<tr>
+									<th>姓名</th>
+									<th style="width: 80px; text-align: center">分组</th>
+								</tr>
+							</thead>
+							<tbody id="allPersonsBody"></tbody>
+						</table>
+					</div>
+				</div>
+				<div class="mid-panel">
+					<button
+						class="btn btn-success"
+						style="width: 100px"
+						onclick="addToPool()">
+						加入池
+					</button>
+					<button
+						class="btn btn-warning"
+						style="width: 100px"
+						onclick="removeFromPool()">
+						移出池
+					</button>
+					<button
+						class="btn btn-danger"
+						style="width: 100px"
+						onclick="clearPool()">
+						全部移出
+					</button>
+				</div>
+				<div class="flex-1">
+					<div class="section-header">
+						<div class="bar"></div>
+						<div class="title">待比赛池</div>
+						<span class="pool-count" id="poolCount">0/12</span>
+					</div>
+					<div
+						class="table-wrapper"
+						style="height: calc(100% - 90px); overflow-y: auto">
+						<table id="poolTable">
+							<thead>
+								<tr>
+									<th>姓名</th>
+									<th style="width: 80px; text-align: center">分组</th>
+								</tr>
+							</thead>
+							<tbody id="poolBody"></tbody>
+						</table>
+					</div>
+					<div
+						class="flex"
+						style="
+							justify-content: space-between;
+							align-items: center;
+							margin-top: 10px;
+						">
+						<span
+							id="poolHint"
+							style="font-size: 15px; color: var(--text-dim)"></span>
+						<button class="btn btn-accent btn-sm" onclick="selectTab('match')">
+							前往比赛竞技场
+						</button>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== Tab: 比赛竞技场 ===== -->
+		<div class="tab-content" id="tab-match">
+			<div class="card mb-10">
+				<div class="flex" style="align-items: center; gap: 10px">
+					<div
+						style="
+							width: 3px;
+							height: 20px;
+							background: var(--accent);
+							border-radius: 2px;
+						"></div>
+					<div style="font-size: 16px; font-weight: bold">比赛竞技场</div>
+					<span
+						style="font-size: 16px; color: var(--text-dim); margin-left: 15px"
+						>统一血量</span
+					>
+					<input
+						class="input"
+						id="globalHp"
+						value="100"
+						style="width: 60px; text-align: center" />
+					<button class="btn btn-success btn-sm" onclick="applyGlobalHp()">
+						应用全部
+					</button>
+					<button class="btn btn-info btn-sm" onclick="loadFromPool()">
+						从比赛池加载
+					</button>
+					<button
+						class="btn btn-danger btn-sm"
+						onclick="endMatch()"
+						style="margin-left: auto">
+						结束比赛
+					</button>
+				</div>
+			</div>
+			<div class="flex gap-12" style="height: calc(100% - 70px)">
+				<div class="flex-1" style="overflow-y: auto">
+					<div id="matchCards"></div>
+				</div>
+				<div class="right-panel" style="display: flex; flex-direction: column">
+					<div
+						class="card"
+						style="
+							flex: 1;
+							display: flex;
+							flex-direction: column;
+							overflow: hidden;
+						">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							比赛日志
+						</div>
+						<div class="log-area" id="matchLog" style="flex: 1"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== Tab: 地图选区 ===== -->
+		<div class="tab-content" id="tab-maps">
+			<div class="card mb-10">
+				<div class="flex" style="align-items: center; gap: 10px">
+					<div
+						style="
+							width: 3px;
+							height: 20px;
+							background: var(--accent);
+							border-radius: 2px;
+						"></div>
+					<div style="font-size: 16px; font-weight: bold">地图选区</div>
+				</div>
+			</div>
+			<div class="card mb-10">
+				<div class="map-display">
+					<span style="font-size: 16px; color: var(--text-dim)"
+						>当前比赛图</span
+					>
+					<span class="map-label" id="mapDisplay">— 未抽取 —</span>
+					<button
+						class="btn btn-secondary"
+						id="oneTimeModeBtn"
+						onclick="toggleOneTimeMode()"
+						style="margin-left: auto; margin-right: 8px;">
+						一次性模式: 关
+					</button>
+					<button
+						class="btn btn-accent"
+						onclick="randomPickMap()">
+						随机抽取地图
+					</button>
+				</div>
+			</div>
+			<div class="flex gap-12" style="height: calc(100% - 180px)">
+				<div class="flex-1">
+					<div class="table-wrapper" style="height: 100%; overflow-y: auto">
+						<div
+							style="
+								padding: 10px 15px;
+								display: flex;
+								align-items: center;
+								gap: 8px;
+							">
+							<span
+								style="font-size: 15px; font-weight: bold; color: var(--accent)"
+								>地图池</span
+							>
+							<span
+								id="mapCount"
+								style="font-size: 16px; color: var(--text-dim)"
+								>(0)</span
+							>
+						</div>
+						<table>
+							<thead>
+								<tr>
+									<th style="width:70%;">地图名称</th>
+									<th style="text-align:center;">状态</th>
+								</tr>
+							</thead>
+							<tbody id="mapBody"></tbody>
+						</table>
+					</div>
+				</div>
+				<div class="op-panel">
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							添加地图
+						</div>
+						<input
+							class="input"
+							id="mapName"
+							placeholder="输入地图名称"
+							style="width: 100%; margin-bottom: 8px"
+							onkeydown="if (event.key === 'Enter') addMap();" />
+						<button class="btn btn-success btn-block" onclick="addMap()">
+							添加到地图池
+						</button>
+					</div>
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							批量操作
+						</div>
+						<input
+							type="file"
+							id="importMapsTxt"
+							accept=".txt"
+							style="display: none"
+							onchange="handleMapsTxtImport(event)" />
+						<button
+							class="btn btn-info btn-block mb-8"
+							onclick="document.getElementById('importMapsTxt').click()">
+							从TXT导入地图
+						</button>
+						<button class="btn btn-warning btn-block mb-8" onclick="toggleMapDisabled()">
+							禁用/启用地图
+						</button>
+						<button class="btn btn-success btn-block mb-8" onclick="resetDisabledMaps()">
+							重置已禁用地图
+						</button>
+						<button class="btn btn-danger btn-block mb-8" onclick="deleteMap()">
+							删除选中地图
+						</button>
+						<button class="btn btn-danger btn-block" onclick="clearMapPool()">
+							清空地图池
+						</button>
+					</div>
+					<div
+						class="card"
+						style="display: flex; flex-direction: column; max-height: 250px">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							抽取记录
+						</div>
+						<div class="log-area map-history" id="mapHistory"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== Tab: 决赛 ===== -->
+		<div class="tab-content" id="tab-finals">
+			<div class="card mb-10">
+				<div class="flex" style="align-items: center; gap: 10px">
+					<div
+						style="
+							width: 3px;
+							height: 20px;
+							background: var(--accent);
+							border-radius: 2px;
+						"></div>
+					<div style="font-size: 16px; font-weight: bold">决赛</div>
+					<span
+						id="finalsStatus"
+						style="
+							margin-left: auto;
+							font-size: 16px;
+							font-weight: bold;
+							color: var(--text-dim);
+						"
+						>等待设置</span
+					>
+				</div>
+			</div>
+			<div class="flex gap-12" style="height: calc(100% - 70px)">
+				<div class="flex-1" style="overflow-y: auto">
+					<!-- 选手1 -->
+					<div class="finals-card">
+						<div class="top-bar" style="background: var(--danger)"></div>
+						<div class="finals-card-body">
+							<div class="finals-player-top">
+								<span class="finals-player-label" style="color: var(--danger)"
+									>选手 1</span
+								>
+								<span class="finals-group-label" id="finalsP1Group"
+									>未分组</span
+								>
+							</div>
+							<input
+								class="input"
+								id="finalsP1Name"
+								placeholder="输入选手1姓名"
+								style="
+									width: 100%;
+									font-size: 15px;
+									font-weight: bold;
+									margin-bottom: 8px;
+								"
+								oninput="onFinalsNameChange()" />
+							<div class="finals-score-row">
+								<span style="font-size: 15px; color: var(--text-dim)"
+									>当前分数</span
+								>
+								<span class="finals-score" id="finalsP1Score">0</span>
+							</div>
+							<div class="finals-btn-row">
+								<button
+									class="btn btn-warning btn-xs"
+									onclick="adjustFinalsScore(1, -1)"
+									style="background: #f39c12; color: #000">
+									-1
+								</button>
+								<button
+									class="btn btn-success btn-xs"
+									onclick="adjustFinalsScore(1, 1)"
+									style="background: #2ecc71; color: #000">
+									+1
+								</button>
+								<button
+									class="btn btn-accent btn-xs"
+									onclick="customFinalsScore(1)">
+									自定义加减分
+								</button>
+								<button
+									class="btn btn-info btn-xs"
+									onclick="setFinalsScoreDirectly(1)">
+									设置分数
+								</button>
+							</div>
+						</div>
+					</div>
+					<div class="vs-text">VS</div>
+					<!-- 选手2 -->
+					<div class="finals-card">
+						<div class="top-bar" style="background: var(--info)"></div>
+						<div class="finals-card-body">
+							<div class="finals-player-top">
+								<span class="finals-player-label" style="color: var(--info)"
+									>选手 2</span
+								>
+								<span class="finals-group-label" id="finalsP2Group"
+									>未分组</span
+								>
+							</div>
+							<input
+								class="input"
+								id="finalsP2Name"
+								placeholder="输入选手2姓名"
+								style="
+									width: 100%;
+									font-size: 15px;
+									font-weight: bold;
+									margin-bottom: 8px;
+								"
+								oninput="onFinalsNameChange()" />
+							<div class="finals-score-row">
+								<span style="font-size: 15px; color: var(--text-dim)"
+									>当前分数</span
+								>
+								<span class="finals-score" id="finalsP2Score">0</span>
+							</div>
+							<div class="finals-btn-row">
+								<button
+									class="btn btn-warning btn-xs"
+									onclick="adjustFinalsScore(2, -1)"
+									style="background: #f39c12; color: #000">
+									-1
+								</button>
+								<button
+									class="btn btn-success btn-xs"
+									onclick="adjustFinalsScore(2, 1)"
+									style="background: #2ecc71; color: #000">
+									+1
+								</button>
+								<button
+									class="btn btn-accent btn-xs"
+									onclick="customFinalsScore(2)">
+									自定义加减分
+								</button>
+								<button
+									class="btn btn-info btn-xs"
+									onclick="setFinalsScoreDirectly(2)">
+									设置分数
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="right-panel">
+					<div class="card mb-10">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							决赛控制
+						</div>
+						<button
+							class="btn btn-success btn-block mb-8"
+							onclick="startFinals()">
+							开始决赛
+						</button>
+						<button
+							class="btn btn-info btn-block mb-8"
+							onclick="autofillFinalsFromMatch()">
+							从最近比赛胜者填充
+						</button>
+						<button class="btn btn-danger btn-block mb-8" onclick="endFinals()">
+							结束决赛
+						</button>
+						<button
+							class="btn btn-warning btn-block mb-8"
+							onclick="resetFinals()">
+							重置分数
+						</button>
+						<button
+							class="btn btn-accent btn-block btn-sm"
+							onclick="autofillFinalsFromMatch()">
+							从最近比赛胜者填充
+						</button>
+					</div>
+					<div
+						class="card"
+						style="
+							flex: 1;
+							display: flex;
+							flex-direction: column;
+							overflow: hidden;
+							max-height: 400px;
+						">
+						<div
+							style="
+								font-size: 15px;
+								font-weight: bold;
+								color: var(--accent);
+								margin-bottom: 8px;
+							">
+							决赛日志
+						</div>
+						<div class="log-area" id="finalsLog" style="flex: 1"></div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- ===== Tab: 比赛记录 ===== -->
+		<div class="tab-content" id="tab-records">
+			<div class="section-header" style="justify-content: space-between">
+				<div class="flex" style="align-items: center; gap: 10px">
+					<div class="bar"></div>
+					<div>
+						<div class="title">比赛记录</div>
+						<div class="subtitle">所有比赛历史记录</div>
+					</div>
+				</div>
+				<div class="flex gap-8">
+					<button class="btn btn-success btn-sm" onclick="exportRecordsCSV()">
+						导出CSV
+					</button>
+					<button class="btn btn-danger btn-sm" onclick="clearRecords()">
+						清空记录
+					</button>
+				</div>
+			</div>
+			<div class="table-wrapper mb-10" style="height: 50%; overflow-y: auto">
+				<table id="recordsTable">
+					<thead>
+						<tr>
+							<th style="width: 180px">比赛时间</th>
+							<th>参赛者</th>
+							<th style="width: 150px">胜者</th>
+							<th style="width: 80px; text-align: center">回合数</th>
+						</tr>
+					</thead>
+					<tbody id="recordsBody"></tbody>
+				</table>
+			</div>
+			<div class="card">
+				<div
+					style="
+						font-size: 15px;
+						font-weight: bold;
+						color: var(--accent);
+						margin-bottom: 8px;
+					">
+					详情
+				</div>
+				<div class="log-area" id="recordDetail" style="height: 150px"></div>
+			</div>
+		</div>
+
+		<!-- ===== Toast Dialog ===== -->
+		<div class="toast-overlay" id="toastOverlay">
+			<div class="toast-box">
+				<div class="toast-msg" id="toastMsg"></div>
+				<div class="toast-buttons" id="toastButtons"></div>
+			</div>
+		</div>
+
+		<!-- ===== Footer ===== -->
+		<div class="footer">
+			<a href="http://7ewl.com/" target="_blank" style="color: inherit; text-decoration: none; margin-right: 20px;">
+				创意来源-LauEl
+			</a>
+			|
+			<a href="https://github.com/ZENGZENGQH/speed-match-system" target="_blank" style="color: inherit; text-decoration: none; margin-left: 20px;">
+				GitHub项目
+			</a>
+		</div>
+	</div>
+
+	<script>
+const a0_0x4cb031=a0_0x1193;(function(_0x4cb86d,_0x5bc280){const _0x12801c=a0_0x1193,_0xeafa7c=_0x4cb86d();while(!![]){try{const _0x202365=-parseInt(_0x12801c(0x1ac))/0x1*(parseInt(_0x12801c(0x1c7))/0x2)+-parseInt(_0x12801c(0x288))/0x3+-parseInt(_0x12801c(0x23e))/0x4*(parseInt(_0x12801c(0x2b1))/0x5)+parseInt(_0x12801c(0x266))/0x6+parseInt(_0x12801c(0x285))/0x7*(-parseInt(_0x12801c(0x229))/0x8)+parseInt(_0x12801c(0x1ea))/0x9*(-parseInt(_0x12801c(0x1ad))/0xa)+-parseInt(_0x12801c(0x289))/0xb*(-parseInt(_0x12801c(0x250))/0xc);if(_0x202365===_0x5bc280)break;else _0xeafa7c['push'](_0xeafa7c['shift']());}catch(_0x46bb27){_0xeafa7c['push'](_0xeafa7c['shift']());}}}(a0_0x2f0a,0xaf9e8));const GROUP_LIST=['S','A','B','C','D','E'],GROUP_COLORS={'S':a0_0x4cb031(0x295),'A':a0_0x4cb031(0x2bd),'B':a0_0x4cb031(0x1b4),'C':a0_0x4cb031(0x198),'D':a0_0x4cb031(0x1e3),'E':a0_0x4cb031(0x233)};let state={'groups':{'S':[],'A':[],'B':[],'C':[],'D':[],'E':[]},'competition_pool':[],'match_records':[],'match_participants':[],'match_log':[],'match_active':![],'finals_data':{'p1_name':'','p1_score':0x0,'p1_group':'','p2_name':'','p2_score':0x0,'p2_group':''},'finals_active':![],'finals_log':[],'map_pool':[],'map_disabled':[],'map_history':[],'one_time_mode':![],'current_map':null,'theme_mode':a0_0x4cb031(0x1ef),'current_group':'S'},selectedPersons=new Set(),selectedAllPersons=new Set(),selectedPool=new Set(),selectedMaps=new Set(),selectedRecords=new Set(),mapRolling=![];function saveData(){const _0x41aca8=a0_0x4cb031;try{const _0x2ebd79={'groups':state['groups'],'competition_pool':state['competition_pool'],'match_records':state[_0x41aca8(0x1e8)],'finals_data':state[_0x41aca8(0x19e)],'theme_mode':state[_0x41aca8(0x218)],'map_pool':state[_0x41aca8(0x2d3)],'map_disabled':state[_0x41aca8(0x1b1)],'map_history':state[_0x41aca8(0x19c)],'one_time_mode':state[_0x41aca8(0x18e)],'current_map':state['current_map']};localStorage[_0x41aca8(0x2ad)](_0x41aca8(0x2bf),JSON[_0x41aca8(0x2cd)](_0x2ebd79));}catch(_0x170655){console[_0x41aca8(0x211)](_0x41aca8(0x207),_0x170655),showToast(_0x41aca8(0x1f7));}}function loadData(){const _0x35b4cb=a0_0x4cb031;try{const _0x220817=localStorage[_0x35b4cb(0x25c)]('speed_data');if(_0x220817){const _0x4fc52a=JSON[_0x35b4cb(0x282)](_0x220817);state[_0x35b4cb(0x19a)]=_0x4fc52a[_0x35b4cb(0x19a)]||{'S':[],'A':[],'B':[],'C':[],'D':[],'E':[]},GROUP_LIST[_0x35b4cb(0x213)](_0x3f6740=>{const _0x4d504a=_0x35b4cb;if(!state[_0x4d504a(0x19a)][_0x3f6740])state[_0x4d504a(0x19a)][_0x3f6740]=[];}),state[_0x35b4cb(0x28e)]=_0x4fc52a[_0x35b4cb(0x28e)]||[],state['match_records']=_0x4fc52a[_0x35b4cb(0x1e8)]||[],state['finals_data']=Object[_0x35b4cb(0x264)]({'p1_name':'','p1_score':0x0,'p1_group':'','p2_name':'','p2_score':0x0,'p2_group':''},_0x4fc52a[_0x35b4cb(0x19e)]||{}),state[_0x35b4cb(0x218)]=_0x4fc52a['theme_mode']||_0x35b4cb(0x1ef),state[_0x35b4cb(0x2d3)]=_0x4fc52a[_0x35b4cb(0x2d3)]||[],state[_0x35b4cb(0x1b1)]=_0x4fc52a[_0x35b4cb(0x1b1)]||[],state[_0x35b4cb(0x19c)]=_0x4fc52a[_0x35b4cb(0x19c)]||[],state[_0x35b4cb(0x18e)]=_0x4fc52a[_0x35b4cb(0x18e)]||![],state[_0x35b4cb(0x244)]=_0x4fc52a[_0x35b4cb(0x244)]||null;}}catch(_0x3615f1){}}function showToast(_0x49dc8b,_0x339e54=a0_0x4cb031(0x2c3)){return new Promise(_0x552802=>{const _0x4a52fd=a0_0x1193;document['getElementById'](_0x4a52fd(0x190))[_0x4a52fd(0x1eb)]=_0x49dc8b;const _0x376791=document[_0x4a52fd(0x251)](_0x4a52fd(0x216));if(_0x339e54===_0x4a52fd(0x1a0)){_0x376791[_0x4a52fd(0x2d7)]='';const _0x238997=document[_0x4a52fd(0x185)](_0x4a52fd(0x188));_0x238997[_0x4a52fd(0x228)]=_0x4a52fd(0x2a0),_0x238997[_0x4a52fd(0x1eb)]='确定',_0x238997['onclick']=()=>{hideToast(),_0x552802(!![]);};const _0x57e9d1=document['createElement'](_0x4a52fd(0x188));_0x57e9d1['className']=_0x4a52fd(0x1f5),_0x57e9d1[_0x4a52fd(0x23b)][_0x4a52fd(0x221)]=_0x4a52fd(0x297),_0x57e9d1['style'][_0x4a52fd(0x203)]=_0x4a52fd(0x1ba),_0x57e9d1[_0x4a52fd(0x1eb)]='取消',_0x57e9d1[_0x4a52fd(0x1b8)]=()=>{hideToast(),_0x552802(![]);},_0x376791[_0x4a52fd(0x238)](_0x57e9d1),_0x376791['appendChild'](_0x238997);}else{if(_0x339e54===_0x4a52fd(0x1a3)){_0x376791[_0x4a52fd(0x2d7)]='';const _0x207049=document['createElement'](_0x4a52fd(0x1a3));_0x207049['className']='input',_0x207049[_0x4a52fd(0x23b)][_0x4a52fd(0x1b0)]='200px',_0x207049[_0x4a52fd(0x1de)]=_0x4a52fd(0x2b8),_0x376791[_0x4a52fd(0x238)](_0x207049);const _0x4e30b0=document[_0x4a52fd(0x185)]('button');_0x4e30b0[_0x4a52fd(0x228)]=_0x4a52fd(0x278),_0x4e30b0[_0x4a52fd(0x1eb)]='确定',_0x4e30b0[_0x4a52fd(0x1b8)]=()=>{const _0x457794=_0x4a52fd;hideToast(),_0x552802(_0x207049[_0x457794(0x22b)]);};const _0x2af12e=document[_0x4a52fd(0x185)](_0x4a52fd(0x188));_0x2af12e[_0x4a52fd(0x228)]=_0x4a52fd(0x1f5),_0x2af12e[_0x4a52fd(0x23b)]['background']=_0x4a52fd(0x297),_0x2af12e[_0x4a52fd(0x23b)][_0x4a52fd(0x203)]=_0x4a52fd(0x1ba),_0x2af12e['textContent']='取消',_0x2af12e[_0x4a52fd(0x1b8)]=()=>{hideToast(),_0x552802(null);},_0x376791[_0x4a52fd(0x238)](_0x2af12e),_0x376791[_0x4a52fd(0x238)](_0x4e30b0),setTimeout(()=>_0x207049[_0x4a52fd(0x223)](),0x32);}else{_0x376791['innerHTML']='';const _0x7d37ab=document[_0x4a52fd(0x185)]('button');_0x7d37ab['className']=_0x4a52fd(0x278),_0x7d37ab[_0x4a52fd(0x1eb)]='确定',_0x7d37ab[_0x4a52fd(0x1b8)]=()=>{hideToast(),_0x552802(!![]);},_0x376791[_0x4a52fd(0x238)](_0x7d37ab);}}document[_0x4a52fd(0x251)](_0x4a52fd(0x1bb))[_0x4a52fd(0x1a7)][_0x4a52fd(0x245)](_0x4a52fd(0x2b6));});}function hideToast(){const _0x4b7bf0=a0_0x4cb031;document[_0x4b7bf0(0x251)](_0x4b7bf0(0x1bb))[_0x4b7bf0(0x1a7)][_0x4b7bf0(0x234)](_0x4b7bf0(0x2b6));}function switchTheme(_0x5e57bd){const _0x38e427=a0_0x4cb031;if(_0x5e57bd===state[_0x38e427(0x218)])return;state[_0x38e427(0x218)]=_0x5e57bd,document['body']['setAttribute'](_0x38e427(0x296),_0x5e57bd),document[_0x38e427(0x251)]('themeLight')[_0x38e427(0x228)]=_0x38e427(0x22d)+(_0x5e57bd==='light'?_0x38e427(0x19d):_0x38e427(0x247)),document[_0x38e427(0x251)](_0x38e427(0x1e9))[_0x38e427(0x228)]=_0x38e427(0x22d)+(_0x5e57bd===_0x38e427(0x1ef)?_0x38e427(0x19d):_0x38e427(0x247)),saveData();}function a0_0x2f0a(){const _0x186391=['#e74c3c','btn\x20btn-accent','selected','/12',')\x20HP\x20','finals','finals_log','组的全部\x20','已切换选中地图的禁用状态','includes','size','parse','text/csv;charset=utf-8;','zh-CN','175882GEwMrX','clear','结果:\x20','2620902yeEDEd','11reqURE','top\x20left',';\x22>','toLocaleTimeString','选手1','competition_pool','cells','\x0a记录已保存','<td>','\x20人\x0a','filter','已将\x20\x27','#ffd93d','data-theme','var(--bg-second)','未决出','已导出\x20','.tab','\x20条记录','personBody','resize','\x27\x20已填入决赛\x20','❌\x20姓名长度不能超过50个字符','btn\x20btn-danger','%</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22hp-bar-bg\x22><div\x20class=\x22hp-bar-fill\x22\x20style=\x22width:','决赛已结束','一次性模式:\x20开','mapBody','matchCards','records','input[name=\x22modGroup\x22]:checked','current_group','load','暂无记录可导出','确定清空\x20','暂无比赛记录，无法自动填充','setItem','indexOf','slice','mapCount','1451005CIUVOo','display','\x20\x20比赛记录:\x20','\x20人，可以开始比赛','splice','show','\x20\x20比赛池:\x20','number','</td><td\x20style=\x22text-align:center;\x22>','无日志','querySelector','searchPerson','#ff6b6b','决赛开始\x20-\x20','speed_data','\x20\x20|\x20\x20比赛池\x20','已修改为\x20\x27','files','info','张,\x20可用','⚠️\x20确定要清除所有数据吗？\x0a\x0a将清除：\x0a•\x20所有人员分组\x0a•\x20比赛池\x0a•\x20比赛记录\x0a•\x20决赛数据\x0a\x0a保留：\x0a•\x20地图池\x0a\x0a此操作不可撤销！','请输入两位决赛选手的姓名','then','scale(','比赛结束！胜者:\x20','0.5','poolCount','ondblclick','stringify',';flex-shrink:0;\x22></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22hp-card-body\x22\x20style=\x22flex:1;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22hp-card-top\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22group-tag\x22\x20style=\x22background:','target','finalsP1Group','选手2(已替换)','2-digit','map_pool','📊\x20数据统计\x0a\x0a','btn\x20btn-secondary','result','innerHTML','createElement','已清空\x20','\x20\x20未分组\x20','button','</td>','比赛记录_','比赛池至少需要2人','\x20名人员吗？','match_active','one_time_mode','match_participants','toastMsg','finals_active','finalsLog','未决出（手动结束）','决赛结束！冠军:\x20','btn\x20btn-warning','addEventListener','finalsP2Name','#45b7d1','toLowerCase','groups','statsLabel','map_history','active','finals_data','findIndex','confirm','●\x20淘汰','确定重置决赛分数为0吗？','input','match_log','input[name=\x22addGroup\x22]:checked','poolHint','classList','p2_score','✅\x20一次性模式已开启','✅\x20已清除所有数据（地图池已保留）',']\x20抽取地图:\x20','759vBMTvp','9844040LrjacX','比赛结束！无胜者','alive','width','map_disabled','人员\x20',',1)\x22\x20style=\x22background:#2ecc71;color:#000;\x22>+1</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22btn\x20btn-accent\x20btn-xs\x22\x20onclick=\x22setHpDirectly(','#4ecdc4',')\x20vs\x20','组:\x20','p1_score','onclick','决赛:\x20','var(--text-dim)','toastOverlay','Escape','\x27\x20已存在','请输入人员姓名','</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22hp-pct\x22>',')\x22>设血量</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22btn\x20btn-info\x20btn-xs\x22\x20onclick=\x22customDamage(','app-container','oneTimeModeBtn','href','</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22hp-card-name\x22>','❌\x20地图名称长度不能超过100个字符','participants','2164wiOSny','#888','组没有人员','random','#555566','maps','dataset','\x20名人员','\x27\x20已经是决赛选手2',')\x22\x20style=\x22background:#e84393;margin-left:auto;\x22>送入决赛</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20','addName','人员\x20\x27','所有地图已被抽取完毕！\x0a可点击「重置已禁用地图」重新启用。','finalsP1Score','split','所有地图已被禁用，请启用至少一张地图','#recordsBody\x20tr','\x27\x20已经是决赛选手1','\x20(分数:\x20','●\x20存活','文件中未找到任何姓名','var(--accent)','p2_name','type','scrollHeight','==================================================','globalStatus','p1_group','#95e1d3','matchLog','已从比赛池加载\x20','请先选择要移出的人员','决赛结束！平局！','match_records','themeDark','9FkHBVa','textContent','\x0a\x20\x20\x20\x20\x20\x20<div\x20style=\x22display:flex;\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20<div\x20style=\x22width:4px;background:','\x20\x20————————————\x0a','var(--danger)','dark','body','finalsStatus','querySelectorAll','map-label','\x20->\x200\x20\x20被淘汰！','btn\x20btn-sm','finalsP2Group','⚠️\x20数据保存失败，请检查浏览器存储空间','请输入地图名称','确定要重新启用\x20','preventDefault','floor','numeric','\x27\x20添加到\x20','\x0a跳过(已存在):\x20','var(--success)','❌\x20一次性模式已关闭','metaKey','胜者:\x20','color','无（全部淘汰）','最近一场比赛无明确胜者:\x20','group','保存数据失败:','#00b894','onload','当前\x20','<div\x20class=\x22empty-state\x22>暂无参赛者<br>请从比赛池加载</div>','pool','transform','已删除\x20','flex','getElementsByTagName','error','\x27\x20填入决赛选手','forEach','请输入有效的血量数值','</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20</div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22hp-row\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22hp-value\x22\x20style=\x22color:','toastButtons','mapDisplay','theme_mode','请先选择人员','❌\x20姓名不能包含特殊字符','mapHistory','light','暂无记录可清空','导入完成！\x0a\x0a新增:\x20','\x20->\x20','没有正在进行的比赛','background','map','focus','<span\x20style=\x22color:var(--danger);font-weight:bold;\x22>已禁用</span>','需要\x202-12\x20人才能开始比赛（当前不足）','delete','readAsText','className','416UZzYfq','none','value','\x27\x20已存在于\x20','theme-btn\x20','trim','opacity','ctrlKey','确定删除选中的\x20','确定清空所有比赛记录吗？此操作不可撤销。','#c4a7e7','remove','UTF-8','var(--text-faint)',',-1)\x22\x20style=\x22background:#f39c12;color:#000;\x22>-1</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22btn\x20btn-success\x20btn-xs\x22\x20onclick=\x22adjustHp(','appendChild','地图\x20\x27','date','style','最终比分:\x20','name','4jbubso','请输入有效数值','globalHp','winner','\x20张已禁用的地图吗？','log','current_map','add','导入完成！\x0a\x0a分组:\x20','inactive','themeLight','\x20\x20|\x20\x20地图池\x20','已重新启用\x20','recordsBody','has','\x20分数\x20','toISOString','超过\x2012\x20人上限！','50691804NLlMfb','getElementById','click','\x20人\x0a\x0a','p2_group','\x20\x20|\x20\x20记录\x20','innerWidth','\ufeff比赛时间,参赛者,胜者,回合数,比赛日志\x0a','\x20/\x20','toLocaleString','文件中未找到任何地图名称','已将所有参赛者血量设置为\x20','getItem','manage','finalsP1Name','.tab[data-tab=\x22','确定要清空地图池中的\x20','key',';\x22></div></div>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<div\x20class=\x22hp-btn-row\x22>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22btn\x20btn-warning\x20btn-xs\x22\x20onclick=\x22adjustHp(','modName','assign','\x20:\x20','4626288AzjTzp','finalsP2Score',')\x22>扣血</button>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<button\x20class=\x22btn\x20btn-xs\x22\x20onclick=\x22sendToFinals(','\x20vs\x20','join','replace','push','p1_name',';\x22>HP:\x20','length','\x20\x20总计:\x20','map-label\x20picked','请输入新姓名','max_hp','scrollTop','%;background:','\x0a\x20\x20决赛:\x20'];a0_0x2f0a=function(){return _0x186391;};return a0_0x2f0a();}function selectTab(_0x530678){const _0x5a12a6=a0_0x4cb031;document[_0x5a12a6(0x1f2)](_0x5a12a6(0x29a))[_0x5a12a6(0x213)](_0x5663cc=>_0x5663cc[_0x5a12a6(0x1a7)][_0x5a12a6(0x234)]('active')),document[_0x5a12a6(0x1f2)]('.tab-content')[_0x5a12a6(0x213)](_0x57519c=>_0x57519c['classList'][_0x5a12a6(0x234)](_0x5a12a6(0x19d))),document[_0x5a12a6(0x2bb)](_0x5a12a6(0x25f)+_0x530678+'\x22]')[_0x5a12a6(0x1a7)][_0x5a12a6(0x245)](_0x5a12a6(0x19d)),document[_0x5a12a6(0x251)]('tab-'+_0x530678)[_0x5a12a6(0x1a7)][_0x5a12a6(0x245)](_0x5a12a6(0x19d));if(_0x530678===_0x5a12a6(0x20c))refreshAllPersons();else{if(_0x530678===_0x5a12a6(0x2a6))refreshRecords();else{if(_0x530678===_0x5a12a6(0x25d))refreshGroupList(),updateStats();else{if(_0x530678===_0x5a12a6(0x1cc))refreshMaps();else{if(_0x530678===_0x5a12a6(0x27c))refreshFinalsDisplay();}}}}}function selectGroup(_0x588f9f){const _0x4b53df=a0_0x4cb031;state[_0x4b53df(0x2a8)]=_0x588f9f,selectedPersons[_0x4b53df(0x286)](),document[_0x4b53df(0x1f2)]('.group-btn')[_0x4b53df(0x213)](_0x2ce524=>{const _0x3dc9d2=_0x4b53df;_0x2ce524['classList']['toggle'](_0x3dc9d2(0x19d),_0x2ce524[_0x3dc9d2(0x1cd)]['group']===_0x588f9f);}),refreshGroupList();}function addPerson(){const _0x47a731=a0_0x4cb031,_0x40c11c=document['getElementById'](_0x47a731(0x1d1))['value'][_0x47a731(0x22e)]();if(!_0x40c11c){showToast(_0x47a731(0x1be));return;}if(_0x40c11c[_0x47a731(0x280)]('||')||_0x40c11c[_0x47a731(0x280)]('\x0a')||_0x40c11c[_0x47a731(0x280)]('\x09')){showToast('❌\x20姓名不能包含特殊字符');return;}if(_0x40c11c[_0x47a731(0x26f)]>0x32){showToast(_0x47a731(0x29f));return;}const _0x131b01=document[_0x47a731(0x2bb)](_0x47a731(0x1a5))[_0x47a731(0x22b)];for(const _0x42c73c of GROUP_LIST){for(const _0x5eb278 of state[_0x47a731(0x19a)][_0x42c73c]){if(_0x5eb278[_0x47a731(0x23d)]===_0x40c11c){showToast(_0x47a731(0x1d2)+_0x40c11c+_0x47a731(0x22c)+_0x42c73c+'\x20组');return;}}}state[_0x47a731(0x19a)][_0x131b01][_0x47a731(0x26c)]({'name':_0x40c11c,'group':_0x131b01}),document[_0x47a731(0x251)](_0x47a731(0x1d1))['value']='',saveData(),refreshGroupList(),showToast(_0x47a731(0x294)+_0x40c11c+_0x47a731(0x1fd)+_0x131b01+'\x20组');}function modifyPerson(){const _0x500cf0=a0_0x4cb031;if(selectedPersons[_0x500cf0(0x281)]===0x0){showToast('请先选择要修改的人员');return;}const _0x5918e8=[...selectedPersons][0x0],[_0x5ea699,_0x57e05a]=_0x5918e8[_0x500cf0(0x1d5)]('||'),_0x50eb24=document[_0x500cf0(0x251)](_0x500cf0(0x263))[_0x500cf0(0x22b)][_0x500cf0(0x22e)](),_0xa0c315=document[_0x500cf0(0x2bb)](_0x500cf0(0x2a7))[_0x500cf0(0x22b)];if(!_0x50eb24){showToast(_0x500cf0(0x272));return;}if(_0x50eb24['includes']('||')||_0x50eb24['includes']('\x0a')||_0x50eb24[_0x500cf0(0x280)]('\x09')){showToast(_0x500cf0(0x21a));return;}if(_0x50eb24['length']>0x32){showToast(_0x500cf0(0x29f));return;}for(const _0x1c0b52 of GROUP_LIST){for(const _0x5a18fe of state[_0x500cf0(0x19a)][_0x1c0b52]){if(_0x5a18fe['name']===_0x50eb24&&!(_0x5a18fe[_0x500cf0(0x23d)]===_0x5ea699&&_0x1c0b52===_0x57e05a)){showToast(_0x500cf0(0x1d2)+_0x50eb24+_0x500cf0(0x22c)+_0x1c0b52+'\x20组');return;}}}const _0x2235d7=state[_0x500cf0(0x19a)][_0x57e05a],_0x15c03b=_0x2235d7[_0x500cf0(0x19f)](_0x38098b=>_0x38098b[_0x500cf0(0x23d)]===_0x5ea699);if(_0x15c03b>=0x0)_0x2235d7[_0x500cf0(0x2b5)](_0x15c03b,0x1);state['groups'][_0xa0c315][_0x500cf0(0x26c)]({'name':_0x50eb24,'group':_0xa0c315}),document['getElementById'](_0x500cf0(0x263))['value']='',selectedPersons[_0x500cf0(0x286)](),saveData(),refreshGroupList(),showToast(_0x500cf0(0x2c1)+_0x50eb24+'\x27\x20('+_0xa0c315+'组)');}function deletePerson(){const _0x37fad9=a0_0x4cb031;if(selectedPersons[_0x37fad9(0x281)]===0x0){showToast('请先选择要删除的人员');return;}const _0x27da9c=selectedPersons['size'];showToast(_0x37fad9(0x231)+_0x27da9c+_0x37fad9(0x18c),_0x37fad9(0x1a0))['then'](_0x11b86f=>{const _0x7de53f=_0x37fad9;if(!_0x11b86f)return;selectedPersons['forEach'](_0x1d0cc9=>{const _0xc4ff5d=a0_0x1193,[_0x3b3251,_0x2b232e]=_0x1d0cc9[_0xc4ff5d(0x1d5)]('||'),_0x33b758=state[_0xc4ff5d(0x19a)][_0x2b232e],_0x562ea4=_0x33b758['findIndex'](_0x334693=>_0x334693['name']===_0x3b3251);if(_0x562ea4>=0x0)_0x33b758['splice'](_0x562ea4,0x1);state['competition_pool']=state[_0xc4ff5d(0x28e)][_0xc4ff5d(0x293)](_0x118cd0=>!(_0x118cd0[_0xc4ff5d(0x23d)]===_0x3b3251&&_0x118cd0['group']===_0x2b232e));}),selectedPersons['clear'](),saveData(),refreshGroupList(),refreshPool(),showToast(_0x7de53f(0x20e)+_0x27da9c+'\x20名人员');});}function clearCurrentGroup(){const _0x24b97a=a0_0x4cb031,_0x4bdd5d=state['current_group'],_0x3a6fa1=state['groups'][_0x4bdd5d]||[];if(_0x3a6fa1[_0x24b97a(0x26f)]===0x0){showToast(_0x4bdd5d+_0x24b97a(0x1c9));return;}const _0x823b56=_0x3a6fa1[_0x24b97a(0x26f)];showToast(_0x24b97a(0x2ab)+_0x4bdd5d+_0x24b97a(0x27e)+_0x823b56+'\x20名人员吗？\x0a此操作不可撤销！',_0x24b97a(0x1a0))[_0x24b97a(0x2c7)](_0x27d440=>{const _0x55df43=_0x24b97a;if(!_0x27d440)return;const _0x304f9b=new Set(_0x3a6fa1[_0x55df43(0x222)](_0xbbfcf5=>_0xbbfcf5[_0x55df43(0x23d)]));state[_0x55df43(0x19a)][_0x4bdd5d]=[],state[_0x55df43(0x28e)]=state['competition_pool']['filter'](_0x5767cc=>_0x5767cc['group']!==_0x4bdd5d||!_0x304f9b[_0x55df43(0x24c)](_0x5767cc[_0x55df43(0x23d)])),selectedPersons['clear'](),saveData(),refreshGroupList(),refreshPool(),showToast(_0x55df43(0x186)+_0x4bdd5d+'组\x20'+_0x823b56+_0x55df43(0x1ce));});}function clearAllDataExceptMaps(){const _0x34e74a=a0_0x4cb031;showToast(_0x34e74a(0x2c5),_0x34e74a(0x1a0))[_0x34e74a(0x2c7)](_0x13dd65=>{const _0x146729=_0x34e74a;if(!_0x13dd65)return;const _0x35b460=state[_0x146729(0x2d3)],_0x58c7d2=state['current_map'];state[_0x146729(0x19a)]={'S':[],'A':[],'B':[],'C':[],'D':[],'E':[]},state[_0x146729(0x28e)]=[],state['match_records']=[],state[_0x146729(0x18f)]=[],state[_0x146729(0x1a4)]=[],state[_0x146729(0x18d)]=![],state['finals_data']={'p1_name':'','p1_score':0x0,'p1_group':'','p2_name':'','p2_score':0x0,'p2_group':''},state[_0x146729(0x191)]=![],state[_0x146729(0x27d)]=[],state[_0x146729(0x2d3)]=_0x35b460,state[_0x146729(0x244)]=_0x58c7d2,selectedPersons[_0x146729(0x286)](),selectedAllPersons[_0x146729(0x286)](),selectedPool[_0x146729(0x286)](),selectedRecords[_0x146729(0x286)](),saveData(),refreshAll(),showToast(_0x146729(0x1aa));});}function filterPersons(){const _0x25ea73=a0_0x4cb031,_0x47404c=document[_0x25ea73(0x251)](_0x25ea73(0x2bc))['value']['trim']()['toLowerCase'](),_0x40d6b7=document[_0x25ea73(0x251)](_0x25ea73(0x29c)),_0x380bcd=_0x40d6b7[_0x25ea73(0x210)]('tr');let _0x1273c5=0x0;for(let _0x5e712c of _0x380bcd){const _0x4ee0cc=_0x5e712c[_0x25ea73(0x28f)][0x0];if(_0x4ee0cc){const _0x3cb58f=_0x4ee0cc['textContent'][_0x25ea73(0x199)]();_0x3cb58f[_0x25ea73(0x280)](_0x47404c)?(_0x5e712c[_0x25ea73(0x23b)][_0x25ea73(0x2b2)]='',_0x1273c5++):_0x5e712c[_0x25ea73(0x23b)][_0x25ea73(0x2b2)]=_0x25ea73(0x22a);}}}function showStatsDialog(){const _0x16eff4=a0_0x4cb031;let _0x51f5d9=0x0;GROUP_LIST[_0x16eff4(0x213)](_0x29754b=>_0x51f5d9+=state[_0x16eff4(0x19a)][_0x29754b][_0x16eff4(0x26f)]);let _0x36fb6a=_0x16eff4(0x2d4);GROUP_LIST[_0x16eff4(0x213)](_0x2c367e=>{const _0x445e63=_0x16eff4;_0x36fb6a+='\x20\x20'+_0x2c367e+_0x445e63(0x1b6)+state[_0x445e63(0x19a)][_0x2c367e][_0x445e63(0x26f)]+_0x445e63(0x292);}),_0x36fb6a+=_0x16eff4(0x1ed),_0x36fb6a+=_0x16eff4(0x270)+_0x51f5d9+_0x16eff4(0x253),_0x36fb6a+=_0x16eff4(0x2b7)+state[_0x16eff4(0x28e)][_0x16eff4(0x26f)]+'\x20人\x0a',_0x36fb6a+=_0x16eff4(0x2b3)+state[_0x16eff4(0x1e8)][_0x16eff4(0x26f)]+'\x20场\x0a',_0x36fb6a+='\x20\x20地图池:\x20'+state[_0x16eff4(0x2d3)][_0x16eff4(0x26f)]+'\x20张',(state['finals_data'][_0x16eff4(0x26d)]||state[_0x16eff4(0x19e)][_0x16eff4(0x1dd)])&&(_0x36fb6a+='\x0a\x0a\x20\x20决赛选手:\x0a\x20\x20'+(state['finals_data'][_0x16eff4(0x26d)]||'?')+_0x16eff4(0x269)+(state[_0x16eff4(0x19e)][_0x16eff4(0x1dd)]||'?')),showToast(_0x36fb6a);}function handleTxtImport(_0x39ef92){const _0x334192=a0_0x4cb031,_0x25f2c7=_0x39ef92[_0x334192(0x2cf)][_0x334192(0x2c2)][0x0];if(!_0x25f2c7)return;const _0x2c7ae8=new FileReader();_0x2c7ae8['onload']=function(_0x158bdf){const _0x3c395f=_0x334192,_0x532d09=_0x158bdf[_0x3c395f(0x2cf)][_0x3c395f(0x2d6)],_0x1da68c=_0x532d09[_0x3c395f(0x26b)](/，/g,',')['replace'](/、/g,',')[_0x3c395f(0x1d5)]('\x0a'),_0xd7342d=[];_0x1da68c[_0x3c395f(0x213)](_0x260f8a=>{const _0x35dffb=_0x3c395f;_0x260f8a['split'](',')[_0x35dffb(0x213)](_0x32af55=>{const _0x329676=_0x35dffb;_0x32af55=_0x32af55[_0x329676(0x22e)]();if(_0x32af55)_0xd7342d[_0x329676(0x26c)](_0x32af55);});});if(_0xd7342d[_0x3c395f(0x26f)]===0x0){showToast(_0x3c395f(0x1db));return;}const _0x10711a=state[_0x3c395f(0x2a8)];let _0x1ad3c4=0x0,_0x17061d=0x0;const _0x5c0081=new Set(state['groups'][_0x10711a][_0x3c395f(0x222)](_0x1b74e0=>_0x1b74e0[_0x3c395f(0x23d)]));_0xd7342d[_0x3c395f(0x213)](_0x10f241=>{const _0x153f36=_0x3c395f;_0x5c0081[_0x153f36(0x24c)](_0x10f241)?_0x17061d++:(state[_0x153f36(0x19a)][_0x10711a][_0x153f36(0x26c)]({'name':_0x10f241,'group':_0x10711a}),_0x5c0081[_0x153f36(0x245)](_0x10f241),_0x1ad3c4++);}),saveData(),refreshGroupList();let _0x20a1bf=_0x3c395f(0x246)+_0x10711a+'组\x0a新增:\x20'+_0x1ad3c4+'\x20人';if(_0x17061d)_0x20a1bf+=_0x3c395f(0x1fe)+_0x17061d+'\x20人';showToast(_0x20a1bf);},_0x2c7ae8[_0x334192(0x227)](_0x25f2c7,_0x334192(0x235)),_0x39ef92[_0x334192(0x2cf)][_0x334192(0x22b)]='';}function addToPool(){const _0x55896f=a0_0x4cb031;if(selectedAllPersons[_0x55896f(0x281)]===0x0){showToast(_0x55896f(0x219));return;}selectedAllPersons['forEach'](_0x24aedf=>{const _0x451ebe=_0x55896f,[_0x23b57e,_0x12077b]=_0x24aedf[_0x451ebe(0x1d5)]('||');if(state[_0x451ebe(0x28e)]['some'](_0x5155ff=>_0x5155ff[_0x451ebe(0x23d)]===_0x23b57e&&_0x5155ff['group']===_0x12077b))return;if(state[_0x451ebe(0x28e)][_0x451ebe(0x26f)]>=0xc){showToast('比赛池已满（最多12人）');return;}state[_0x451ebe(0x28e)]['push']({'name':_0x23b57e,'group':_0x12077b});}),saveData(),refreshPool();}function removeFromPool(){const _0x203ae4=a0_0x4cb031;if(selectedPool[_0x203ae4(0x281)]===0x0){showToast(_0x203ae4(0x1e6));return;}selectedPool['forEach'](_0x3a1e02=>{const _0x57d862=_0x203ae4,[_0x52e0a1,_0x580333]=_0x3a1e02[_0x57d862(0x1d5)]('||');state[_0x57d862(0x28e)]=state[_0x57d862(0x28e)][_0x57d862(0x293)](_0x5ecc1f=>!(_0x5ecc1f[_0x57d862(0x23d)]===_0x52e0a1&&_0x5ecc1f[_0x57d862(0x206)]===_0x580333));}),selectedPool['clear'](),saveData(),refreshPool();}function clearPool(){const _0x565ef8=a0_0x4cb031;if(state[_0x565ef8(0x28e)][_0x565ef8(0x26f)]===0x0)return;showToast('确定清空比赛池吗？',_0x565ef8(0x1a0))[_0x565ef8(0x2c7)](_0x27c1a9=>{const _0x44bde8=_0x565ef8;if(!_0x27c1a9)return;state[_0x44bde8(0x28e)]=[],selectedPool['clear'](),saveData(),refreshPool();});}function loadFromPool(){const _0x240612=a0_0x4cb031;if(state[_0x240612(0x28e)][_0x240612(0x26f)]<0x2){showToast(_0x240612(0x18b));return;}state[_0x240612(0x18f)]=[];const _0x4ab7a3=parseInt(document['getElementById']('globalHp')[_0x240612(0x22b)])||0x64;state['competition_pool'][_0x240612(0x213)](_0x217ea3=>{const _0x50e28f=_0x240612;state[_0x50e28f(0x18f)]['push']({'name':_0x217ea3['name'],'group':_0x217ea3['group'],'hp':_0x4ab7a3,'max_hp':_0x4ab7a3,'alive':!![]});}),state[_0x240612(0x1a4)]=[],state[_0x240612(0x18d)]=!![],appendLog(_0x240612(0x1e5)+state[_0x240612(0x18f)]['length']+'\x20名参赛者，默认血量\x20'+_0x4ab7a3),refreshMatchCards();}function applyGlobalHp(){const _0x14f96e=a0_0x4cb031,_0x5c9065=parseInt(document[_0x14f96e(0x251)](_0x14f96e(0x240))[_0x14f96e(0x22b)]);if(!_0x5c9065||_0x5c9065<=0x0){showToast(_0x14f96e(0x214));return;}state[_0x14f96e(0x18f)]['forEach'](_0x5ee02c=>{const _0x3d5fa7=_0x14f96e;_0x5ee02c['hp']=_0x5c9065,_0x5ee02c['max_hp']=_0x5c9065,_0x5ee02c[_0x3d5fa7(0x1af)]=!![];}),appendLog(_0x14f96e(0x25b)+_0x5c9065),refreshMatchCards();}function endMatch(){const _0x1bf4fb=a0_0x4cb031;if(!state['match_active']){showToast(_0x1bf4fb(0x220));return;}state[_0x1bf4fb(0x18d)]=![];const _0x403dc4=state[_0x1bf4fb(0x18f)][_0x1bf4fb(0x293)](_0xa545bf=>_0xa545bf[_0x1bf4fb(0x1af)]),_0x2d4450=new Date()[_0x1bf4fb(0x259)](_0x1bf4fb(0x284),{'year':'numeric','month':_0x1bf4fb(0x2d2),'day':_0x1bf4fb(0x2d2),'hour':_0x1bf4fb(0x2d2),'minute':_0x1bf4fb(0x2d2),'second':_0x1bf4fb(0x2d2)})[_0x1bf4fb(0x26b)](/\//g,'-');let _0x4f0be5;if(_0x403dc4['length']===0x1)_0x4f0be5=_0x403dc4[0x0][_0x1bf4fb(0x23d)],appendLog(_0x1bf4fb(0x1e0)),appendLog(_0x1bf4fb(0x2c9)+_0x4f0be5),appendLog(_0x1bf4fb(0x1e0));else _0x403dc4[_0x1bf4fb(0x26f)]===0x0?(_0x4f0be5=_0x1bf4fb(0x204),appendLog(_0x1bf4fb(0x1e0)),appendLog(_0x1bf4fb(0x1ae)),appendLog(_0x1bf4fb(0x1e0))):(_0x4f0be5=_0x1bf4fb(0x193),appendLog(_0x1bf4fb(0x1e0)),appendLog('比赛被手动结束，存活:\x20'+_0x403dc4[_0x1bf4fb(0x222)](_0x4afb1d=>_0x4afb1d[_0x1bf4fb(0x23d)])[_0x1bf4fb(0x26a)](',\x20')),appendLog(_0x1bf4fb(0x1e0)));const _0x20c17d={'date':_0x2d4450,'participants':state[_0x1bf4fb(0x18f)]['map'](_0x48b741=>_0x48b741[_0x1bf4fb(0x23d)]+'('+_0x48b741[_0x1bf4fb(0x206)]+')')[_0x1bf4fb(0x26a)](',\x20'),'winner':_0x4f0be5,'rounds':state['match_log']['length'],'log':state[_0x1bf4fb(0x1a4)][_0x1bf4fb(0x26a)]('\x0a')};state[_0x1bf4fb(0x1e8)][_0x1bf4fb(0x26c)](_0x20c17d),saveData(),showToast(_0x1bf4fb(0x202)+_0x4f0be5+_0x1bf4fb(0x290));}function adjustHp(_0x41fd11,_0x331a20){const _0x93cc07=a0_0x4cb031;if(!state[_0x93cc07(0x18f)][_0x41fd11])return;const _0x570f11=state[_0x93cc07(0x18f)][_0x41fd11],_0x5e2093=_0x570f11['hp'];_0x570f11['hp']=Math['max'](0x0,_0x570f11['hp']+_0x331a20);const _0x561e60=_0x331a20>0x0?'+':'';_0x570f11['hp']<=0x0&&_0x570f11[_0x93cc07(0x1af)]?(_0x570f11[_0x93cc07(0x1af)]=![],appendLog(_0x570f11[_0x93cc07(0x23d)]+'('+_0x570f11[_0x93cc07(0x206)]+_0x93cc07(0x27b)+_0x5e2093+_0x93cc07(0x1f4))):appendLog(_0x570f11['name']+'('+_0x570f11['group']+')\x20HP\x20'+_0x5e2093+'\x20->\x20'+_0x570f11['hp']+'\x20('+_0x561e60+_0x331a20+')'),refreshMatchCards();}function setHpDirectly(_0x593fa1){const _0x5efa64=a0_0x4cb031;if(!state[_0x5efa64(0x18f)][_0x593fa1])return;const _0xfa29b1=state[_0x5efa64(0x18f)][_0x593fa1];showToast('','input')[_0x5efa64(0x2c7)](_0xba3fde=>{const _0x12aa7f=_0x5efa64;if(_0xba3fde===null)return;const _0x3a7e1c=parseInt(_0xba3fde);if(isNaN(_0x3a7e1c)||_0x3a7e1c<0x0){showToast(_0x12aa7f(0x23f));return;}const _0x1a0e34=_0xfa29b1['hp'];_0xfa29b1['hp']=_0x3a7e1c;if(_0x3a7e1c>_0xfa29b1[_0x12aa7f(0x273)])_0xfa29b1[_0x12aa7f(0x273)]=_0x3a7e1c;if(_0x3a7e1c<=0x0&&_0xfa29b1[_0x12aa7f(0x1af)])_0xfa29b1[_0x12aa7f(0x1af)]=![],appendLog(_0xfa29b1[_0x12aa7f(0x23d)]+'('+_0xfa29b1['group']+')\x20HP\x20'+_0x1a0e34+'\x20->\x200\x20\x20被淘汰！');else{if(_0x3a7e1c>0x0&&!_0xfa29b1[_0x12aa7f(0x1af)])_0xfa29b1[_0x12aa7f(0x1af)]=!![];appendLog(_0xfa29b1[_0x12aa7f(0x23d)]+'('+_0xfa29b1[_0x12aa7f(0x206)]+_0x12aa7f(0x27b)+_0x1a0e34+_0x12aa7f(0x21f)+_0x3a7e1c+'\x20(手动设置)');}refreshMatchCards();});}function customDamage(_0x181174){const _0x425325=a0_0x4cb031;if(!state[_0x425325(0x18f)][_0x181174])return;const _0x59ee65=state[_0x425325(0x18f)][_0x181174];showToast('','input')['then'](_0x127044=>{const _0x39769f=_0x425325;if(_0x127044===null)return;const _0x209b4e=parseInt(_0x127044);if(isNaN(_0x209b4e)||_0x209b4e<0x0){showToast(_0x39769f(0x23f));return;}adjustHp(_0x181174,-_0x209b4e);});}function sendToFinals(_0x27e69e){const _0x57681e=a0_0x4cb031;if(!state['match_participants'][_0x27e69e])return;const _0x19a1f9=state[_0x57681e(0x18f)][_0x27e69e],_0x27bac6=_0x19a1f9[_0x57681e(0x23d)],_0x1fc735=_0x19a1f9[_0x57681e(0x206)]||'';if(_0x27bac6===state[_0x57681e(0x19e)]['p1_name']){showToast('\x27'+_0x27bac6+_0x57681e(0x1d8));return;}if(_0x27bac6===state['finals_data'][_0x57681e(0x1dd)]){showToast('\x27'+_0x27bac6+_0x57681e(0x1cf));return;}let _0x545177;if(!state['finals_data'][_0x57681e(0x26d)])state[_0x57681e(0x19e)]['p1_name']=_0x27bac6,state['finals_data'][_0x57681e(0x1e2)]=_0x1fc735,_0x545177=_0x57681e(0x28d);else!state['finals_data'][_0x57681e(0x1dd)]?(state['finals_data']['p2_name']=_0x27bac6,state[_0x57681e(0x19e)][_0x57681e(0x254)]=_0x1fc735,_0x545177='选手2'):(state[_0x57681e(0x19e)][_0x57681e(0x1dd)]=_0x27bac6,state[_0x57681e(0x19e)][_0x57681e(0x254)]=_0x1fc735,_0x545177=_0x57681e(0x2d1));refreshFinalsDisplay(),saveData(),showToast('\x27'+_0x27bac6+_0x57681e(0x29e)+_0x545177);}function a0_0x1193(_0x22e019,_0xeba884){_0x22e019=_0x22e019-0x185;const _0x2f0abc=a0_0x2f0a();let _0x1193d8=_0x2f0abc[_0x22e019];return _0x1193d8;}function appendLog(_0x77ef59){const _0x4b4b83=a0_0x4cb031;state[_0x4b4b83(0x1a4)][_0x4b4b83(0x26c)](_0x77ef59);const _0x346da4=document[_0x4b4b83(0x251)](_0x4b4b83(0x1e4));_0x346da4[_0x4b4b83(0x1eb)]+=_0x77ef59+'\x0a',_0x346da4[_0x4b4b83(0x274)]=_0x346da4['scrollHeight'];}function addMap(){const _0x583557=a0_0x4cb031,_0x1f6196=document[_0x583557(0x251)]('mapName')['value'][_0x583557(0x22e)]();if(!_0x1f6196){showToast(_0x583557(0x1f8));return;}if(_0x1f6196[_0x583557(0x26f)]>0x64){showToast(_0x583557(0x1c5));return;}if(state[_0x583557(0x2d3)][_0x583557(0x280)](_0x1f6196)){showToast(_0x583557(0x239)+_0x1f6196+_0x583557(0x1bd));return;}state[_0x583557(0x2d3)][_0x583557(0x26c)](_0x1f6196),document[_0x583557(0x251)]('mapName')['value']='',saveData(),refreshMaps();}function deleteMap(){const _0x10fa82=a0_0x4cb031;if(selectedMaps['size']===0x0){showToast('请先选择要删除的地图');return;}selectedMaps[_0x10fa82(0x213)](_0x2164ca=>{const _0x17406a=_0x10fa82,_0x5734e9=state[_0x17406a(0x2d3)][_0x17406a(0x2ae)](_0x2164ca);if(_0x5734e9>=0x0)state[_0x17406a(0x2d3)][_0x17406a(0x2b5)](_0x5734e9,0x1);}),selectedMaps[_0x10fa82(0x286)](),saveData(),refreshMaps();}function clearMapPool(){const _0x1e8277=a0_0x4cb031;if(state['map_pool'][_0x1e8277(0x26f)]===0x0){showToast('地图池已为空');return;}showToast(_0x1e8277(0x260)+state['map_pool'][_0x1e8277(0x26f)]+'\x20张地图吗？','confirm')[_0x1e8277(0x2c7)](_0x4458e0=>{const _0x4a7879=_0x1e8277;if(!_0x4458e0)return;state['map_pool']=[],state[_0x4a7879(0x244)]=null,selectedMaps[_0x4a7879(0x286)](),saveData(),refreshMaps();});}function toggleMapDisabled(){const _0x3c04f6=a0_0x4cb031;if(selectedMaps[_0x3c04f6(0x281)]===0x0){showToast('请先选择要禁用/启用的地图');return;}selectedMaps['forEach'](_0x58ec12=>{const _0x847622=_0x3c04f6;state[_0x847622(0x1b1)][_0x847622(0x280)](_0x58ec12)?state[_0x847622(0x1b1)]=state[_0x847622(0x1b1)][_0x847622(0x293)](_0x8885a2=>_0x8885a2!==_0x58ec12):state[_0x847622(0x1b1)][_0x847622(0x26c)](_0x58ec12);}),selectedMaps['clear'](),saveData(),refreshMaps(),showToast(_0x3c04f6(0x27f));}function resetDisabledMaps(){const _0x7d168e=a0_0x4cb031;if(state['map_disabled'][_0x7d168e(0x26f)]===0x0){showToast('当前没有已禁用的地图');return;}const _0x4479cc=state[_0x7d168e(0x1b1)][_0x7d168e(0x26f)];showToast(_0x7d168e(0x1f9)+_0x4479cc+_0x7d168e(0x242),_0x7d168e(0x1a0))['then'](_0xce6d3f=>{const _0x232e2e=_0x7d168e;if(!_0xce6d3f)return;state['map_disabled']=[],saveData(),refreshMaps(),showToast(_0x232e2e(0x24a)+_0x4479cc+'\x20张地图');});}function toggleOneTimeMode(){const _0x5ef85c=a0_0x4cb031;state[_0x5ef85c(0x18e)]=!state[_0x5ef85c(0x18e)],saveData(),updateOneTimeModeBtn(),showToast(state[_0x5ef85c(0x18e)]?_0x5ef85c(0x1a9):_0x5ef85c(0x200));}function updateOneTimeModeBtn(){const _0x15b9bb=a0_0x4cb031,_0x485ebe=document[_0x15b9bb(0x251)](_0x15b9bb(0x1c2));state[_0x15b9bb(0x18e)]?(_0x485ebe['textContent']=_0x15b9bb(0x2a3),_0x485ebe['className']=_0x15b9bb(0x195)):(_0x485ebe[_0x15b9bb(0x1eb)]='一次性模式:\x20关',_0x485ebe[_0x15b9bb(0x228)]=_0x15b9bb(0x2d5));}function handleMapsTxtImport(_0x1a0fb7){const _0x861146=a0_0x4cb031,_0x20324a=_0x1a0fb7[_0x861146(0x2cf)][_0x861146(0x2c2)][0x0];if(!_0x20324a)return;const _0x138986=new FileReader();_0x138986[_0x861146(0x209)]=function(_0x5387fc){const _0x31f66f=_0x861146,_0x2dccb1=_0x5387fc[_0x31f66f(0x2cf)][_0x31f66f(0x2d6)],_0x71c1b4=_0x2dccb1[_0x31f66f(0x26b)](/，/g,',')['replace'](/、/g,',')['split']('\x0a'),_0x3a4928=[];_0x71c1b4[_0x31f66f(0x213)](_0x423225=>{const _0x1362be=_0x31f66f;_0x423225['split'](',')[_0x1362be(0x213)](_0x3d6ca4=>{const _0x3f961e=_0x1362be;_0x3d6ca4=_0x3d6ca4['trim']();if(_0x3d6ca4)_0x3a4928[_0x3f961e(0x26c)](_0x3d6ca4);});});if(_0x3a4928[_0x31f66f(0x26f)]===0x0){showToast(_0x31f66f(0x25a));return;}let _0x319963=0x0,_0x3bcb7b=0x0;_0x3a4928[_0x31f66f(0x213)](_0x33e412=>{const _0x58f9c2=_0x31f66f;state[_0x58f9c2(0x2d3)][_0x58f9c2(0x280)](_0x33e412)?_0x3bcb7b++:(state['map_pool'][_0x58f9c2(0x26c)](_0x33e412),_0x319963++);}),saveData(),refreshMaps();let _0x8fe58b=_0x31f66f(0x21e)+_0x319963+'\x20张地图';if(_0x3bcb7b)_0x8fe58b+=_0x31f66f(0x1fe)+_0x3bcb7b+'\x20张';showToast(_0x8fe58b);},_0x138986[_0x861146(0x227)](_0x20324a,_0x861146(0x235)),_0x1a0fb7['target'][_0x861146(0x22b)]='';}function randomPickMap(){const _0x5185c8=a0_0x4cb031;if(state[_0x5185c8(0x2d3)][_0x5185c8(0x26f)]===0x0){showToast('地图池为空，请先添加地图');return;}const _0x334aba=state[_0x5185c8(0x2d3)][_0x5185c8(0x293)](_0x3a2746=>!state[_0x5185c8(0x1b1)][_0x5185c8(0x280)](_0x3a2746));if(_0x334aba[_0x5185c8(0x26f)]===0x0){state['one_time_mode']?showToast(_0x5185c8(0x1d3)):showToast(_0x5185c8(0x1d6));return;}if(mapRolling)return;mapRolling=!![];const _0x8c3945=document[_0x5185c8(0x251)](_0x5185c8(0x217));_0x8c3945['className']='map-label\x20rolling';const _0x4732dc=_0x334aba[Math[_0x5185c8(0x1fb)](Math[_0x5185c8(0x1ca)]()*_0x334aba[_0x5185c8(0x26f)])],_0x435bf7=0x1c,_0x36562b=0x28,_0x4e5642=0x118;let _0x23d1c2=0x0;function _0xe24e4d(){const _0x42aa28=_0x5185c8;if(_0x23d1c2<_0x435bf7){const _0x49a4eb=_0x334aba[Math[_0x42aa28(0x1fb)](Math[_0x42aa28(0x1ca)]()*_0x334aba[_0x42aa28(0x26f)])];_0x8c3945[_0x42aa28(0x1eb)]=_0x49a4eb;const _0xf21184=_0x23d1c2/_0x435bf7,_0x1a174e=Math[_0x42aa28(0x1fb)](_0x36562b+(_0x4e5642-_0x36562b)*(_0xf21184*_0xf21184));_0x23d1c2++,setTimeout(_0xe24e4d,_0x1a174e);}else{state[_0x42aa28(0x244)]=_0x4732dc;state[_0x42aa28(0x18e)]&&!state[_0x42aa28(0x1b1)][_0x42aa28(0x280)](_0x4732dc)&&state[_0x42aa28(0x1b1)][_0x42aa28(0x26c)](_0x4732dc);state[_0x42aa28(0x19c)][_0x42aa28(0x26c)]({'map':_0x4732dc,'time':new Date()[_0x42aa28(0x259)]()}),_0x8c3945['textContent']=_0x4732dc,_0x8c3945[_0x42aa28(0x228)]=_0x42aa28(0x271),saveData(),refreshMaps(),mapRolling=![];const _0x4c200e=new Date()[_0x42aa28(0x28c)](_0x42aa28(0x284)),_0x571412=document[_0x42aa28(0x251)](_0x42aa28(0x21b));_0x571412[_0x42aa28(0x1eb)]+='['+_0x4c200e+_0x42aa28(0x1ab)+_0x4732dc+'\x0a',_0x571412[_0x42aa28(0x274)]=_0x571412[_0x42aa28(0x1df)],flashMapLabel(0x4);}}_0xe24e4d();}function flashMapLabel(_0x239205){const _0x2f7107=a0_0x4cb031,_0x10a622=document[_0x2f7107(0x251)](_0x2f7107(0x217));if(_0x239205<=0x0){_0x10a622[_0x2f7107(0x23b)][_0x2f7107(0x203)]='',_0x10a622[_0x2f7107(0x1a7)][_0x2f7107(0x245)]('picked');return;}_0x239205%0x2===0x0?_0x10a622[_0x2f7107(0x23b)]['color']=_0x2f7107(0x1dc):_0x10a622[_0x2f7107(0x23b)]['color']=_0x2f7107(0x1ff),setTimeout(()=>flashMapLabel(_0x239205-0x1),0xc8);}function appendFinalsLog(_0x1e0201){const _0x2a1c30=a0_0x4cb031;state[_0x2a1c30(0x27d)][_0x2a1c30(0x26c)](_0x1e0201);const _0x3df326=document[_0x2a1c30(0x251)](_0x2a1c30(0x192));_0x3df326[_0x2a1c30(0x1eb)]+=_0x1e0201+'\x0a',_0x3df326[_0x2a1c30(0x274)]=_0x3df326[_0x2a1c30(0x1df)];}function onFinalsNameChange(){const _0x369a9e=a0_0x4cb031,_0x17a3c6=document['getElementById'](_0x369a9e(0x25e))[_0x369a9e(0x22b)][_0x369a9e(0x22e)](),_0x2e074e=document[_0x369a9e(0x251)]('finalsP2Name')['value'][_0x369a9e(0x22e)]();_0x17a3c6!==state[_0x369a9e(0x19e)]['p1_name']&&(state[_0x369a9e(0x19e)][_0x369a9e(0x26d)]=_0x17a3c6,state[_0x369a9e(0x19e)][_0x369a9e(0x1e2)]=findPersonGroup(_0x17a3c6)),_0x2e074e!==state[_0x369a9e(0x19e)]['p2_name']&&(state['finals_data']['p2_name']=_0x2e074e,state['finals_data'][_0x369a9e(0x254)]=findPersonGroup(_0x2e074e)),updateFinalsGroupLabels();}function findPersonGroup(_0x589bf2){if(!_0x589bf2)return'';for(const _0x3aa7cf of GROUP_LIST){for(const _0x51d19e of state['groups'][_0x3aa7cf]){if(_0x51d19e['name']===_0x589bf2)return _0x3aa7cf;}}return'';}function updateFinalsGroupLabels(){const _0x1e58e7=a0_0x4cb031,_0x4a5c87=state[_0x1e58e7(0x19e)][_0x1e58e7(0x1e2)],_0x56ed9c=state['finals_data']['p2_group'],_0x1987cd=_0x4a5c87?GROUP_COLORS[_0x4a5c87]||_0x1e58e7(0x236):_0x1e58e7(0x236),_0xbc171f=_0x56ed9c?GROUP_COLORS[_0x56ed9c]||_0x1e58e7(0x236):_0x1e58e7(0x236);document[_0x1e58e7(0x251)](_0x1e58e7(0x2d0))['textContent']=_0x4a5c87?'\x20\x20'+_0x4a5c87+'组\x20':_0x1e58e7(0x187),document['getElementById'](_0x1e58e7(0x2d0))['style'][_0x1e58e7(0x203)]=_0x1987cd,document[_0x1e58e7(0x251)](_0x1e58e7(0x1f6))[_0x1e58e7(0x1eb)]=_0x56ed9c?'\x20\x20'+_0x56ed9c+'组\x20':_0x1e58e7(0x187),document[_0x1e58e7(0x251)]('finalsP2Group')['style'][_0x1e58e7(0x203)]=_0xbc171f;}function adjustFinalsScore(_0x2781da,_0x8f4ba){const _0x496bf6=a0_0x4cb031;syncFinalsFromUI();let _0x5b1bb6,_0x338a19,_0x423e5c;_0x2781da===0x1?(_0x5b1bb6=state[_0x496bf6(0x19e)][_0x496bf6(0x26d)],_0x338a19=state[_0x496bf6(0x19e)][_0x496bf6(0x1b7)],state[_0x496bf6(0x19e)]['p1_score']+=_0x8f4ba,_0x423e5c=state[_0x496bf6(0x19e)][_0x496bf6(0x1b7)]):(_0x5b1bb6=state[_0x496bf6(0x19e)][_0x496bf6(0x1dd)],_0x338a19=state[_0x496bf6(0x19e)][_0x496bf6(0x1a8)],state['finals_data'][_0x496bf6(0x1a8)]+=_0x8f4ba,_0x423e5c=state[_0x496bf6(0x19e)][_0x496bf6(0x1a8)]);const _0x490953=_0x5b1bb6||'选手'+_0x2781da,_0x3e7eca=_0x8f4ba>0x0?'+':'';appendFinalsLog(_0x490953+'\x20分数\x20'+_0x338a19+_0x496bf6(0x21f)+_0x423e5c+'\x20('+_0x3e7eca+_0x8f4ba+')'),refreshFinalsDisplay(),saveData();}function customFinalsScore(_0x131e1f){const _0x2fa6a9=a0_0x4cb031;syncFinalsFromUI();const _0x194c60=_0x131e1f===0x1?state[_0x2fa6a9(0x19e)][_0x2fa6a9(0x26d)]:state['finals_data'][_0x2fa6a9(0x1dd)],_0x3f9a59=_0x194c60||'选手'+_0x131e1f;showToast('',_0x2fa6a9(0x1a3))['then'](_0x3e6d5f=>{const _0x206991=_0x2fa6a9;if(_0x3e6d5f===null)return;const _0x37e5e7=parseInt(_0x3e6d5f);if(isNaN(_0x37e5e7)){showToast(_0x206991(0x23f));return;}adjustFinalsScore(_0x131e1f,_0x37e5e7);});}function setFinalsScoreDirectly(_0x1d74f5){const _0x5093be=a0_0x4cb031;syncFinalsFromUI();const _0x7c4d9d=_0x1d74f5===0x1?state[_0x5093be(0x19e)][_0x5093be(0x1b7)]:state['finals_data'][_0x5093be(0x1a8)],_0x222154=_0x1d74f5===0x1?state[_0x5093be(0x19e)][_0x5093be(0x26d)]:state['finals_data']['p2_name'],_0xcc912b=_0x222154||'选手'+_0x1d74f5;showToast('',_0x5093be(0x1a3))[_0x5093be(0x2c7)](_0xf36e5f=>{const _0x3c1e72=_0x5093be;if(_0xf36e5f===null)return;const _0x31f9ff=parseInt(_0xf36e5f);if(isNaN(_0x31f9ff)){showToast(_0x3c1e72(0x23f));return;}const _0x2565f1=_0x7c4d9d;if(_0x1d74f5===0x1)state['finals_data'][_0x3c1e72(0x1b7)]=_0x31f9ff;else state[_0x3c1e72(0x19e)][_0x3c1e72(0x1a8)]=_0x31f9ff;appendFinalsLog(_0xcc912b+_0x3c1e72(0x24d)+_0x2565f1+_0x3c1e72(0x21f)+_0x31f9ff+'\x20(手动设置)'),refreshFinalsDisplay(),saveData();});}function syncFinalsFromUI(){const _0x275abf=a0_0x4cb031;state[_0x275abf(0x19e)][_0x275abf(0x26d)]=document[_0x275abf(0x251)](_0x275abf(0x25e))[_0x275abf(0x22b)][_0x275abf(0x22e)](),state[_0x275abf(0x19e)][_0x275abf(0x1dd)]=document[_0x275abf(0x251)](_0x275abf(0x197))[_0x275abf(0x22b)][_0x275abf(0x22e)]();if(!state[_0x275abf(0x19e)][_0x275abf(0x1e2)])state[_0x275abf(0x19e)][_0x275abf(0x1e2)]=findPersonGroup(state['finals_data'][_0x275abf(0x26d)]);if(!state[_0x275abf(0x19e)]['p2_group'])state[_0x275abf(0x19e)][_0x275abf(0x254)]=findPersonGroup(state[_0x275abf(0x19e)][_0x275abf(0x1dd)]);}function startFinals(){const _0x1556dd=a0_0x4cb031;syncFinalsFromUI();const _0x1039dd=state['finals_data']['p1_name'],_0x2b4190=state['finals_data'][_0x1556dd(0x1dd)];if(!_0x1039dd||!_0x2b4190){showToast(_0x1556dd(0x2c6));return;}if(_0x1039dd===_0x2b4190){showToast('两位选手姓名不能相同');return;}state['finals_active']=!![],state[_0x1556dd(0x27d)]=[],document['getElementById'](_0x1556dd(0x192))[_0x1556dd(0x1eb)]='';const _0x529552=new Date()[_0x1556dd(0x259)](_0x1556dd(0x284),{'year':_0x1556dd(0x1fc),'month':_0x1556dd(0x2d2),'day':_0x1556dd(0x2d2),'hour':_0x1556dd(0x2d2),'minute':_0x1556dd(0x2d2),'second':_0x1556dd(0x2d2)})[_0x1556dd(0x26b)](/\//g,'-');appendFinalsLog(_0x1556dd(0x1e0)),appendFinalsLog(_0x1556dd(0x2be)+_0x529552),appendFinalsLog('[选手1]\x20'+_0x1039dd+'\x20(分数:\x20'+state[_0x1556dd(0x19e)][_0x1556dd(0x1b7)]+')'),appendFinalsLog('[选手2]\x20'+_0x2b4190+_0x1556dd(0x1d9)+state[_0x1556dd(0x19e)]['p2_score']+')'),appendFinalsLog(_0x1556dd(0x1e0)),document[_0x1556dd(0x251)]('finalsStatus')[_0x1556dd(0x1eb)]='决赛进行中',document[_0x1556dd(0x251)](_0x1556dd(0x1f1))[_0x1556dd(0x23b)][_0x1556dd(0x203)]=_0x1556dd(0x1ff),saveData();}function endFinals(){const _0x16d9e7=a0_0x4cb031;if(!state['finals_active']){showToast('没有正在进行的决赛');return;}state['finals_active']=![],syncFinalsFromUI();const _0x3f0c44=state[_0x16d9e7(0x19e)]['p1_name'],_0x478e0a=state[_0x16d9e7(0x19e)][_0x16d9e7(0x1dd)],_0x29e0c2=state['finals_data'][_0x16d9e7(0x1b7)],_0x5007ec=state[_0x16d9e7(0x19e)]['p2_score'],_0x829b6f=new Date()['toLocaleString'](_0x16d9e7(0x284),{'year':_0x16d9e7(0x1fc),'month':_0x16d9e7(0x2d2),'day':_0x16d9e7(0x2d2),'hour':'2-digit','minute':_0x16d9e7(0x2d2),'second':_0x16d9e7(0x2d2)})[_0x16d9e7(0x26b)](/\//g,'-');let _0x120588;if(_0x29e0c2>_0x5007ec)_0x120588=_0x3f0c44+'\x20('+_0x29e0c2+_0x16d9e7(0x265)+_0x5007ec+')',appendFinalsLog(_0x16d9e7(0x1e0)),appendFinalsLog('决赛结束！冠军:\x20'+_0x3f0c44),appendFinalsLog('最终比分:\x20'+_0x3f0c44+'\x20'+_0x29e0c2+'\x20:\x20'+_0x5007ec+'\x20'+_0x478e0a),appendFinalsLog(_0x16d9e7(0x1e0));else _0x5007ec>_0x29e0c2?(_0x120588=_0x478e0a+'\x20('+_0x5007ec+'\x20:\x20'+_0x29e0c2+')',appendFinalsLog(_0x16d9e7(0x1e0)),appendFinalsLog(_0x16d9e7(0x194)+_0x478e0a),appendFinalsLog(_0x16d9e7(0x23c)+_0x478e0a+'\x20'+_0x5007ec+'\x20:\x20'+_0x29e0c2+'\x20'+_0x3f0c44),appendFinalsLog('==================================================')):(_0x120588='平局',appendFinalsLog('=================================================='),appendFinalsLog(_0x16d9e7(0x1e7)),appendFinalsLog(_0x16d9e7(0x23c)+_0x3f0c44+'\x20'+_0x29e0c2+_0x16d9e7(0x265)+_0x5007ec+'\x20'+_0x478e0a),appendFinalsLog(_0x16d9e7(0x1e0)));const _0xf5e9a1={'date':_0x829b6f,'participants':_0x16d9e7(0x1b9)+_0x3f0c44+'('+_0x29e0c2+_0x16d9e7(0x1b5)+_0x478e0a+'('+_0x5007ec+')','winner':_0x120588,'rounds':state[_0x16d9e7(0x27d)][_0x16d9e7(0x26f)],'log':state[_0x16d9e7(0x27d)][_0x16d9e7(0x26a)]('\x0a')};state['match_records']['push'](_0xf5e9a1),saveData(),document['getElementById']('finalsStatus')[_0x16d9e7(0x1eb)]=_0x16d9e7(0x2a2),document[_0x16d9e7(0x251)](_0x16d9e7(0x1f1))[_0x16d9e7(0x23b)][_0x16d9e7(0x203)]=_0x16d9e7(0x1ba),showToast(_0x16d9e7(0x287)+_0x120588+_0x16d9e7(0x290));}function resetFinals(){const _0x3793d9=a0_0x4cb031;showToast(_0x3793d9(0x1a2),_0x3793d9(0x1a0))[_0x3793d9(0x2c7)](_0x80ef37=>{const _0x539018=_0x3793d9;if(!_0x80ef37)return;state[_0x539018(0x19e)][_0x539018(0x1b7)]=0x0,state[_0x539018(0x19e)][_0x539018(0x1a8)]=0x0,state[_0x539018(0x191)]=![],state['finals_log']=[],document[_0x539018(0x251)](_0x539018(0x192))['textContent']='',document[_0x539018(0x251)](_0x539018(0x1f1))['textContent']='等待设置',document[_0x539018(0x251)](_0x539018(0x1f1))[_0x539018(0x23b)]['color']=_0x539018(0x1ba),refreshFinalsDisplay(),saveData();});}function autofillFinalsFromMatch(){const _0x298458=a0_0x4cb031;if(state[_0x298458(0x1e8)][_0x298458(0x26f)]===0x0){showToast(_0x298458(0x2ac));return;}const _0x2bea52=state['match_records'][state['match_records'][_0x298458(0x26f)]-0x1],_0xe77603=(_0x2bea52[_0x298458(0x241)]||'')[_0x298458(0x26b)]('🏆','')[_0x298458(0x22e)]();if(_0xe77603[_0x298458(0x280)]('无')||_0xe77603[_0x298458(0x280)](_0x298458(0x298))||_0xe77603[_0x298458(0x280)]('平局')){showToast(_0x298458(0x205)+_0x2bea52[_0x298458(0x241)]);return;}const _0x124748=_0xe77603[_0x298458(0x1d5)]('(')[0x0][_0x298458(0x22e)]()[_0x298458(0x1d5)]('\x20')[0x0]['trim'](),_0x553792=findPersonGroup(_0x124748);syncFinalsFromUI();if(!state[_0x298458(0x19e)]['p1_name'])document[_0x298458(0x251)](_0x298458(0x25e))[_0x298458(0x22b)]=_0x124748,state[_0x298458(0x19e)]['p1_name']=_0x124748,state[_0x298458(0x19e)][_0x298458(0x1e2)]=_0x553792;else!state[_0x298458(0x19e)][_0x298458(0x1dd)]?(document[_0x298458(0x251)](_0x298458(0x197))[_0x298458(0x22b)]=_0x124748,state[_0x298458(0x19e)]['p2_name']=_0x124748,state[_0x298458(0x19e)][_0x298458(0x254)]=_0x553792):(document[_0x298458(0x251)](_0x298458(0x197))[_0x298458(0x22b)]=_0x124748,state[_0x298458(0x19e)][_0x298458(0x1dd)]=_0x124748,state[_0x298458(0x19e)][_0x298458(0x254)]=_0x553792);refreshFinalsDisplay(),saveData(),showToast('已将\x20\x27'+_0x124748+_0x298458(0x212));}function showRecordDetail(_0x197730){const _0x2aa660=a0_0x4cb031;selectedRecords['clear'](),selectedRecords['add'](_0x197730);const _0xc7f9cc=state[_0x2aa660(0x1e8)][_0x197730];document['getElementById']('recordDetail')[_0x2aa660(0x1eb)]=_0xc7f9cc[_0x2aa660(0x243)]||_0x2aa660(0x2ba),document[_0x2aa660(0x1f2)](_0x2aa660(0x1d7))['forEach']((_0x345084,_0x387b3e)=>{const _0x4039f5=_0x2aa660;_0x345084['classList']['toggle'](_0x4039f5(0x279),_0x387b3e===_0x197730);});}function clearRecords(){const _0x369fac=a0_0x4cb031;if(state['match_records'][_0x369fac(0x26f)]===0x0){showToast(_0x369fac(0x21d));return;}showToast(_0x369fac(0x232),_0x369fac(0x1a0))[_0x369fac(0x2c7)](_0x356906=>{const _0x26adaa=_0x369fac;if(!_0x356906)return;state['match_records']=[],saveData(),refreshRecords(),document[_0x26adaa(0x251)]('recordDetail')['textContent']='';});}function exportRecordsCSV(){const _0x71aec4=a0_0x4cb031;if(state[_0x71aec4(0x1e8)][_0x71aec4(0x26f)]===0x0){showToast(_0x71aec4(0x2aa));return;}let _0x3be19c=_0x71aec4(0x257);state[_0x71aec4(0x1e8)]['forEach'](_0x214e59=>{const _0x5a8294=_0x71aec4,_0x44e7f2=[_0x214e59[_0x5a8294(0x23a)]||'',(_0x214e59[_0x5a8294(0x1c6)]||'')[_0x5a8294(0x26b)](/,/g,'，'),(_0x214e59[_0x5a8294(0x241)]||'')[_0x5a8294(0x26b)](/,/g,'，'),_0x214e59['rounds']||0x0,(_0x214e59['log']||'')[_0x5a8294(0x26b)](/,/g,'，')[_0x5a8294(0x26b)](/\n/g,'\x20')];_0x3be19c+=_0x44e7f2[_0x5a8294(0x26a)](',')+'\x0a';});const _0x4a03bb=new Blob([_0x3be19c],{'type':_0x71aec4(0x283)}),_0x4f302c=document['createElement']('a'),_0x2faaef=new Date()[_0x71aec4(0x24e)]()[_0x71aec4(0x2af)](0x0,0xa)['replace'](/-/g,'');_0x4f302c[_0x71aec4(0x1c3)]=URL['createObjectURL'](_0x4a03bb),_0x4f302c['download']=_0x71aec4(0x18a)+_0x2faaef+'.csv',_0x4f302c[_0x71aec4(0x252)](),showToast(_0x71aec4(0x299)+state[_0x71aec4(0x1e8)][_0x71aec4(0x26f)]+_0x71aec4(0x29b));}function refreshGroupList(){const _0x13e0f1=a0_0x4cb031,_0x2a3eaa=state[_0x13e0f1(0x2a8)],_0x2f205a=document[_0x13e0f1(0x251)]('personBody');_0x2f205a[_0x13e0f1(0x2d7)]='',(state[_0x13e0f1(0x19a)][_0x2a3eaa]||[])[_0x13e0f1(0x213)](_0x19493c=>{const _0x44bf2d=_0x13e0f1,_0x85bb40=document[_0x44bf2d(0x185)]('tr'),_0x348028=_0x19493c[_0x44bf2d(0x23d)]+'||'+_0x19493c[_0x44bf2d(0x206)];if(selectedPersons[_0x44bf2d(0x24c)](_0x348028))_0x85bb40[_0x44bf2d(0x1a7)][_0x44bf2d(0x245)](_0x44bf2d(0x279));_0x85bb40[_0x44bf2d(0x2d7)]=_0x44bf2d(0x291)+_0x19493c['name']+_0x44bf2d(0x2b9)+_0x19493c['group']+_0x44bf2d(0x189),_0x85bb40[_0x44bf2d(0x1b8)]=_0x5e8348=>{const _0x18dbb4=_0x44bf2d;if(_0x5e8348['ctrlKey']||_0x5e8348[_0x18dbb4(0x201)]){if(selectedPersons[_0x18dbb4(0x24c)](_0x348028))selectedPersons['delete'](_0x348028);else selectedPersons[_0x18dbb4(0x245)](_0x348028);}else selectedPersons[_0x18dbb4(0x24c)](_0x348028)&&selectedPersons[_0x18dbb4(0x281)]===0x1?selectedPersons[_0x18dbb4(0x286)]():(selectedPersons[_0x18dbb4(0x286)](),selectedPersons[_0x18dbb4(0x245)](_0x348028));refreshGroupList();},_0x2f205a[_0x44bf2d(0x238)](_0x85bb40);}),updateStats();}function refreshAllPersons(){const _0x30b512=a0_0x4cb031,_0x4d6f43=document['getElementById']('allPersonsBody');_0x4d6f43[_0x30b512(0x2d7)]='',GROUP_LIST[_0x30b512(0x213)](_0x2ce44a=>{const _0x37efe4=_0x30b512;state[_0x37efe4(0x19a)][_0x2ce44a]['forEach'](_0x5301c3=>{const _0x5801b5=_0x37efe4,_0x387993=document['createElement']('tr'),_0x669d00=_0x5301c3['name']+'||'+_0x5301c3[_0x5801b5(0x206)];if(selectedAllPersons[_0x5801b5(0x24c)](_0x669d00))_0x387993['classList']['add'](_0x5801b5(0x279));_0x387993[_0x5801b5(0x2d7)]=_0x5801b5(0x291)+_0x5301c3['name']+_0x5801b5(0x2b9)+_0x5301c3['group']+_0x5801b5(0x189),_0x387993[_0x5801b5(0x1b8)]=_0x1f2760=>{const _0x581efa=_0x5801b5;if(_0x1f2760[_0x581efa(0x230)]||_0x1f2760['metaKey']){if(selectedAllPersons[_0x581efa(0x24c)](_0x669d00))selectedAllPersons[_0x581efa(0x226)](_0x669d00);else selectedAllPersons[_0x581efa(0x245)](_0x669d00);}else selectedAllPersons[_0x581efa(0x24c)](_0x669d00)&&selectedAllPersons['size']===0x1?selectedAllPersons[_0x581efa(0x286)]():(selectedAllPersons['clear'](),selectedAllPersons[_0x581efa(0x245)](_0x669d00));refreshAllPersons();},_0x4d6f43[_0x5801b5(0x238)](_0x387993);});});}function refreshPool(){const _0x58a379=a0_0x4cb031,_0x261f8d=document[_0x58a379(0x251)]('poolBody');_0x261f8d[_0x58a379(0x2d7)]='',state[_0x58a379(0x28e)][_0x58a379(0x213)](_0x34e569=>{const _0x5df10b=_0x58a379,_0x26352d=document[_0x5df10b(0x185)]('tr'),_0x54890e=_0x34e569[_0x5df10b(0x23d)]+'||'+_0x34e569[_0x5df10b(0x206)];if(selectedPool[_0x5df10b(0x24c)](_0x54890e))_0x26352d[_0x5df10b(0x1a7)][_0x5df10b(0x245)](_0x5df10b(0x279));_0x26352d['innerHTML']=_0x5df10b(0x291)+_0x34e569[_0x5df10b(0x23d)]+_0x5df10b(0x2b9)+_0x34e569['group']+_0x5df10b(0x189),_0x26352d[_0x5df10b(0x1b8)]=_0x23a258=>{const _0x173004=_0x5df10b;if(_0x23a258['ctrlKey']||_0x23a258[_0x173004(0x201)]){if(selectedPool[_0x173004(0x24c)](_0x54890e))selectedPool[_0x173004(0x226)](_0x54890e);else selectedPool[_0x173004(0x245)](_0x54890e);}else selectedPool[_0x173004(0x24c)](_0x54890e)&&selectedPool[_0x173004(0x281)]===0x1?selectedPool[_0x173004(0x286)]():(selectedPool['clear'](),selectedPool[_0x173004(0x245)](_0x54890e));refreshPool();},_0x261f8d[_0x5df10b(0x238)](_0x26352d);});const _0x319134=state['competition_pool']['length'];document[_0x58a379(0x251)](_0x58a379(0x2cb))[_0x58a379(0x1eb)]=_0x319134+_0x58a379(0x27a);const _0x176f9e=document[_0x58a379(0x251)](_0x58a379(0x1a6));if(_0x319134<0x2)_0x176f9e['textContent']=_0x58a379(0x225),_0x176f9e['style']['color']=_0x58a379(0x1ee);else _0x319134>0xc?(_0x176f9e['textContent']=_0x58a379(0x24f),_0x176f9e['style'][_0x58a379(0x203)]=_0x58a379(0x1ee)):(_0x176f9e[_0x58a379(0x1eb)]=_0x58a379(0x20a)+_0x319134+_0x58a379(0x2b4),_0x176f9e[_0x58a379(0x23b)][_0x58a379(0x203)]=_0x58a379(0x1ff));updateGlobalStatus();}function refreshMatchCards(){const _0x11bf4e=a0_0x4cb031,_0x22947a=document[_0x11bf4e(0x251)](_0x11bf4e(0x2a5));_0x22947a['innerHTML']='';if(state[_0x11bf4e(0x18f)][_0x11bf4e(0x26f)]===0x0){_0x22947a[_0x11bf4e(0x2d7)]=_0x11bf4e(0x20b);return;}state[_0x11bf4e(0x18f)][_0x11bf4e(0x213)]((_0x1be367,_0x1670ac)=>{const _0x3d1357=_0x11bf4e,_0x40bdb1=GROUP_COLORS[_0x1be367[_0x3d1357(0x206)]]||_0x3d1357(0x1c8),_0x24e11e=_0x1be367[_0x3d1357(0x1af)],_0x3d1ae4=_0x1be367[_0x3d1357(0x273)]>0x0?_0x1be367['hp']/_0x1be367[_0x3d1357(0x273)]*0x64:0x0;let _0x53ad20;if(_0x3d1ae4>0x3c)_0x53ad20=_0x3d1357(0x208);else{if(_0x3d1ae4>0x1e)_0x53ad20='#fdcb6e';else{if(_0x3d1ae4>0x0)_0x53ad20=_0x3d1357(0x277);else _0x53ad20=_0x3d1357(0x1cb);}}const _0x1dd5fe=document['createElement']('div');_0x1dd5fe[_0x3d1357(0x228)]='hp-card',_0x1dd5fe['innerHTML']=_0x3d1357(0x1ec)+_0x40bdb1+_0x3d1357(0x2ce)+_0x40bdb1+_0x3d1357(0x28b)+_0x1be367['group']+_0x3d1357(0x1c4)+_0x1be367[_0x3d1357(0x23d)]+'</span>\x0a\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20\x20<span\x20class=\x22hp-status\x20'+(_0x24e11e?'alive':'dead')+'\x22>'+(_0x24e11e?_0x3d1357(0x1da):_0x3d1357(0x1a1))+_0x3d1357(0x215)+_0x53ad20+_0x3d1357(0x26e)+_0x1be367['hp']+_0x3d1357(0x258)+_0x1be367[_0x3d1357(0x273)]+_0x3d1357(0x1bf)+_0x3d1ae4['toFixed'](0x0)+_0x3d1357(0x2a1)+_0x3d1ae4+_0x3d1357(0x275)+_0x53ad20+_0x3d1357(0x262)+_0x1670ac+_0x3d1357(0x237)+_0x1670ac+_0x3d1357(0x1b3)+_0x1670ac+_0x3d1357(0x1c0)+_0x1670ac+_0x3d1357(0x268)+_0x1670ac+_0x3d1357(0x1d0),_0x22947a[_0x3d1357(0x238)](_0x1dd5fe);});}function refreshMaps(){const _0x14bc8e=a0_0x4cb031,_0x1888d5=document[_0x14bc8e(0x251)](_0x14bc8e(0x2a4));_0x1888d5[_0x14bc8e(0x2d7)]='',state[_0x14bc8e(0x2d3)][_0x14bc8e(0x213)](_0x528649=>{const _0x4f3d63=_0x14bc8e,_0x38eb94=document[_0x4f3d63(0x185)]('tr');if(selectedMaps[_0x4f3d63(0x24c)](_0x528649))_0x38eb94['classList']['add'](_0x4f3d63(0x279));const _0x508d56=state[_0x4f3d63(0x1b1)][_0x4f3d63(0x280)](_0x528649),_0xe9ad55=_0x508d56?_0x4f3d63(0x224):'<span\x20style=\x22color:var(--success);\x22>可用</span>';_0x38eb94['innerHTML']=_0x4f3d63(0x291)+_0x528649+_0x4f3d63(0x2b9)+_0xe9ad55+_0x4f3d63(0x189),_0x508d56&&(_0x38eb94[_0x4f3d63(0x23b)][_0x4f3d63(0x22f)]=_0x4f3d63(0x2ca)),_0x38eb94[_0x4f3d63(0x1b8)]=_0x1bc9b8=>{const _0xde2d6=_0x4f3d63;if(_0x1bc9b8['ctrlKey']||_0x1bc9b8['metaKey']){if(selectedMaps['has'](_0x528649))selectedMaps['delete'](_0x528649);else selectedMaps[_0xde2d6(0x245)](_0x528649);}else selectedMaps[_0xde2d6(0x24c)](_0x528649)&&selectedMaps[_0xde2d6(0x281)]===0x1?selectedMaps['clear']():(selectedMaps[_0xde2d6(0x286)](),selectedMaps[_0xde2d6(0x245)](_0x528649));refreshMaps();},_0x38eb94[_0x4f3d63(0x2cc)]=()=>randomPickMap(),_0x1888d5['appendChild'](_0x38eb94);});const _0x1b01bf=state['map_pool'][_0x14bc8e(0x26f)]-state[_0x14bc8e(0x1b1)][_0x14bc8e(0x26f)];document[_0x14bc8e(0x251)](_0x14bc8e(0x2b0))[_0x14bc8e(0x1eb)]='('+state[_0x14bc8e(0x2d3)][_0x14bc8e(0x26f)]+_0x14bc8e(0x2c4)+_0x1b01bf+')';const _0x62a3e=document[_0x14bc8e(0x251)](_0x14bc8e(0x217));state[_0x14bc8e(0x244)]?(_0x62a3e[_0x14bc8e(0x1eb)]=state[_0x14bc8e(0x244)],_0x62a3e[_0x14bc8e(0x228)]=_0x14bc8e(0x271)):(_0x62a3e['textContent']='—\x20未抽取\x20—',_0x62a3e[_0x14bc8e(0x228)]=_0x14bc8e(0x1f3)),updateGlobalStatus();}function refreshFinalsDisplay(){const _0x4a49ff=a0_0x4cb031;document[_0x4a49ff(0x251)](_0x4a49ff(0x1d4))[_0x4a49ff(0x1eb)]=state[_0x4a49ff(0x19e)]['p1_score'],document['getElementById'](_0x4a49ff(0x267))[_0x4a49ff(0x1eb)]=state[_0x4a49ff(0x19e)][_0x4a49ff(0x1a8)],document['getElementById'](_0x4a49ff(0x25e))[_0x4a49ff(0x22b)]=state[_0x4a49ff(0x19e)][_0x4a49ff(0x26d)]||'',document['getElementById'](_0x4a49ff(0x197))[_0x4a49ff(0x22b)]=state[_0x4a49ff(0x19e)][_0x4a49ff(0x1dd)]||'';if(!state[_0x4a49ff(0x19e)][_0x4a49ff(0x1e2)])state[_0x4a49ff(0x19e)][_0x4a49ff(0x1e2)]=findPersonGroup(state[_0x4a49ff(0x19e)][_0x4a49ff(0x26d)]);if(!state[_0x4a49ff(0x19e)][_0x4a49ff(0x254)])state[_0x4a49ff(0x19e)]['p2_group']=findPersonGroup(state[_0x4a49ff(0x19e)][_0x4a49ff(0x1dd)]);updateFinalsGroupLabels();}function refreshRecords(){const _0x4f8a98=a0_0x4cb031,_0x4eaca9=document[_0x4f8a98(0x251)](_0x4f8a98(0x24b));_0x4eaca9[_0x4f8a98(0x2d7)]='',state[_0x4f8a98(0x1e8)]['forEach']((_0x1c3eea,_0x5f52a6)=>{const _0x5c8ee5=_0x4f8a98,_0x54a797=document[_0x5c8ee5(0x185)]('tr');_0x54a797[_0x5c8ee5(0x2d7)]='<td\x20style=\x22text-align:center;\x22>'+_0x1c3eea['date']+'</td><td>'+_0x1c3eea[_0x5c8ee5(0x1c6)]+'</td><td\x20style=\x22text-align:center;\x22>'+_0x1c3eea[_0x5c8ee5(0x241)]+_0x5c8ee5(0x2b9)+(_0x1c3eea['rounds']||0x0)+_0x5c8ee5(0x189),_0x54a797[_0x5c8ee5(0x1b8)]=()=>showRecordDetail(_0x5f52a6),_0x4eaca9['appendChild'](_0x54a797);}),updateGlobalStatus();}function updateStats(){const _0x473aa3=a0_0x4cb031;let _0x23746e=0x0;GROUP_LIST[_0x473aa3(0x213)](_0x3930fa=>_0x23746e+=state[_0x473aa3(0x19a)][_0x3930fa][_0x473aa3(0x26f)]);let _0x3f0239='数据统计\x0a';GROUP_LIST[_0x473aa3(0x213)](_0x2adde4=>{const _0x4bc8ab=_0x473aa3;_0x3f0239+='\x20\x20'+_0x2adde4+_0x4bc8ab(0x1b6)+state[_0x4bc8ab(0x19a)][_0x2adde4][_0x4bc8ab(0x26f)]+_0x4bc8ab(0x292);}),_0x3f0239+=_0x473aa3(0x270)+_0x23746e+_0x473aa3(0x292),_0x3f0239+='\x20\x20比赛池:\x20'+state[_0x473aa3(0x28e)]['length']+_0x473aa3(0x292),_0x3f0239+=_0x473aa3(0x2b3)+state[_0x473aa3(0x1e8)][_0x473aa3(0x26f)]+'\x20场',(state[_0x473aa3(0x19e)][_0x473aa3(0x26d)]||state[_0x473aa3(0x19e)][_0x473aa3(0x1dd)])&&(_0x3f0239+=_0x473aa3(0x276)+(state[_0x473aa3(0x19e)]['p1_name']||'?')+_0x473aa3(0x269)+(state[_0x473aa3(0x19e)][_0x473aa3(0x1dd)]||'?')),document[_0x473aa3(0x251)](_0x473aa3(0x19b))[_0x473aa3(0x1eb)]=_0x3f0239;}function updateGlobalStatus(){const _0x4178a8=a0_0x4cb031;let _0xf4c19=0x0;GROUP_LIST[_0x4178a8(0x213)](_0x576248=>_0xf4c19+=state['groups'][_0x576248][_0x4178a8(0x26f)]);const _0x18ce1b=state[_0x4178a8(0x28e)][_0x4178a8(0x26f)],_0x1a9472=state[_0x4178a8(0x1e8)][_0x4178a8(0x26f)],_0x373de3=state['map_pool'][_0x4178a8(0x26f)];document[_0x4178a8(0x251)](_0x4178a8(0x1e1))['textContent']=_0x4178a8(0x1b2)+_0xf4c19+_0x4178a8(0x2c0)+_0x18ce1b+_0x4178a8(0x249)+_0x373de3+_0x4178a8(0x255)+_0x1a9472;}function refreshAll(){refreshGroupList(),refreshAllPersons(),refreshPool(),refreshMatchCards(),refreshRecords(),refreshFinalsDisplay(),refreshMaps(),updateGlobalStatus();}loadData(),document[a0_0x4cb031(0x1f0)]['setAttribute']('data-theme',state['theme_mode']),document[a0_0x4cb031(0x251)](a0_0x4cb031(0x248))[a0_0x4cb031(0x228)]=a0_0x4cb031(0x22d)+(state[a0_0x4cb031(0x218)]===a0_0x4cb031(0x21c)?a0_0x4cb031(0x19d):a0_0x4cb031(0x247)),document[a0_0x4cb031(0x251)]('themeDark')[a0_0x4cb031(0x228)]=a0_0x4cb031(0x22d)+(state[a0_0x4cb031(0x218)]===a0_0x4cb031(0x1ef)?a0_0x4cb031(0x19d):a0_0x4cb031(0x247)),selectGroup(state[a0_0x4cb031(0x2a8)]||'S'),updateOneTimeModeBtn(),refreshAll(),document[a0_0x4cb031(0x196)]('keydown',function(_0x305c2b){const _0x4db62d=a0_0x4cb031;_0x305c2b['ctrlKey']&&_0x305c2b[_0x4db62d(0x261)]==='s'&&(_0x305c2b[_0x4db62d(0x1fa)](),saveData(),showToast('✅\x20数据已保存'));if(_0x305c2b[_0x4db62d(0x261)]===_0x4db62d(0x1bc)){const _0x457db9=document[_0x4db62d(0x251)](_0x4db62d(0x1bb));_0x457db9[_0x4db62d(0x23b)][_0x4db62d(0x2b2)]===_0x4db62d(0x20f)&&hideToast();}});function scaleApp(){const _0x5ad926=a0_0x4cb031,_0x500bfb=document[_0x5ad926(0x251)](_0x5ad926(0x1c1));if(!_0x500bfb)return;const _0x244eab=window[_0x5ad926(0x256)]/0x780;_0x500bfb[_0x5ad926(0x23b)][_0x5ad926(0x20d)]=_0x5ad926(0x2c8)+_0x244eab+')',_0x500bfb['style']['transformOrigin']=_0x5ad926(0x28a);}window[a0_0x4cb031(0x196)](a0_0x4cb031(0x29d),scaleApp),window['addEventListener'](a0_0x4cb031(0x2a9),scaleApp),scaleApp();
+</script>
+	</body>
+</html>

@@ -1,0 +1,32 @@
+# 备份文件
+*.backup.html
+index.backup.html
+
+# 混淆工具临时文件
+app.min.js
+app.obfuscated.js
+app.raw.js
+obfuscate.js
+integrate.js
+integrate-final.js
+obfuscate.html
+index.min.html
+
+# 旧版本文件
+滴血赛-*.html
+
+# 临时文件
+*.tmp
+*.temp
+push-to-github.txt
+
+# IDE文件
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 系统文件
+.DS_Store
+Thumbs.db
